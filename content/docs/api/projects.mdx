@@ -1,0 +1,85 @@
+---
+title: Projects & logs
+description: Manage projects and environments, and read request logs.
+icon: Project
+---
+
+Base path `/api/v1/project`.
+
+See [Workspaces & projects](/docs/concepts/workspaces) for the concepts.
+
+## List projects
+
+```http
+GET /api/v1/project
+```
+
+Session callers should send `x-tenant` to name the workspace. API-key callers are
+already scoped.
+
+## Create a project
+
+```http
+POST /api/v1/project
+```
+
+```json
+{
+  "name": "Payments API",
+  "slug": "payments-api",
+  "environments": ["production", "staging"]
+}
+```
+
+Slugs are unique **per workspace**, not globally. A duplicate returns `409`.
+
+## Get a project environment
+
+```http
+GET /api/v1/project/{project_env}
+```
+
+```bash
+curl "https://apikee.example.com/api/v1/project/payments-api-production" \
+  -H "x-api-key: apikee_..."
+```
+
+## Update
+
+```http
+PUT /api/v1/project/{project_env}
+```
+
+Rename the project, adjust its environments, or change settings.
+
+## Delete
+
+```http
+DELETE /api/v1/project/{project_env}
+```
+
+Guarded: deleting an environment that still has clients returns `412` rather than
+cascading. Remove or move the clients first — an accidental cascade here would
+revoke live credentials.
+
+## Request logs
+
+```http
+GET /api/v1/project/{project_env}/logs
+```
+
+Every validation attempt, accepted or rejected, with credentials redacted. Each
+entry names which of the [eight checks](/docs/api/validate) failed, which is what
+makes it useful for answering "why is this consumer getting 403?".
+
+Supports pagination. See [Analytics & logs](/docs/platform/analytics).
+
+## Request signing keys
+
+An environment can carry a PEM public key, which turns on
+[request signing](/docs/api/validate#request-signing): the SDK must then sign each
+validation call with the matching private key, and signed requests are held to a
+five-minute replay window.
+
+The key is set and read through the project surface. Supply the private half to the
+SDK as `privateKey`.

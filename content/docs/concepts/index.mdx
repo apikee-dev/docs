@@ -1,0 +1,90 @@
+---
+title: How it fits together
+description: The five objects Apikee models, and how a request moves through them.
+icon: Concepts
+---
+
+Apikee has a small object model. Learn these five nouns and the rest of the product
+follows.
+
+```
+Workspace              acme
+└── Project            payments-api
+    └── Environment    production          ← addressed as payments-api-production
+        ├── Endpoint   GET /v1/users
+        ├── Template   "Partner tier"      (rate limits, shared by clients)
+        └── Client     "Mobile app"
+            └── Key    apikee_…            (tenant, scopes, expiry — signed in)
+```
+
+| Object | What it is |
+| --- | --- |
+| [Workspace](/docs/concepts/workspaces) | An organisation. Holds people, teams and projects. |
+| [Project](/docs/concepts/workspaces) | One API. Owns its environments. |
+| Environment | `production`, `staging`, … Everything below is scoped to one. |
+| [Client](/docs/concepts/clients) | A consumer of your API. Holds keys. |
+| [Key](/docs/concepts/keys) | The credential. Self-contained and signed. |
+
+Two supporting objects hang off an environment: [endpoints](/docs/concepts/endpoints),
+which describe your routes, and [templates](/docs/concepts/clients#templates), which
+carry reusable rate limits.
+
+## Addressing
+
+Almost every API call and URL identifies an environment with a single string:
+
+```
+<project-slug>-<env-type>
+
+payments-api-production
+payments-api-staging
+```
+
+A project slug may itself contain dashes. Resolution tries the whole string as a
+project slug first, then falls back to splitting off a trailing environment type,
+so `payments-api-production` resolves correctly even though the slug contains a
+dash.
+
+## The path of a request
+
+When a call arrives at your API, this is what happens:
+
+**1. Your SDK verifies the key locally.** Signature, embedded expiry, scopes — pure
+CPU, roughly 0.1ms, no network. A forged or expired key is rejected here and never
+reaches your handler or the platform.
+
+**2. In local mode, that is the end of it.** Your handler runs.
+
+**3. In server mode, the SDK also reports to the platform** — asynchronously, so it
+does not sit in your response path. That is what produces revocation checks, usage
+counts, IP allow-listing and rate limits. The platform runs
+[eight checks, cheapest first](/docs/api/validate), and logs every outcome.
+
+The important property: the expensive, centralised work is additive. If the platform
+is unreachable and you have `failOpen` set, your API still serves traffic on the
+strength of the local signature check.
+
+## What is signed into a key
+
+A key is not a random string with a database lookup behind it. It carries its own
+claims:
+
+| Claim | Meaning |
+| --- | --- |
+| `id` | Key identifier |
+| `tenant` | Who the key belongs to |
+| `scopes` | What it may do |
+| `environment` | Which environment issued it |
+| `expiresAt` / `notBefore` | Validity window |
+| `meta` | Arbitrary JSON you attach |
+
+Because these are signed, they cannot be edited after issuance — which is also why
+**scopes and environment are immutable** and expiry can only be *shortened*. To
+widen access, issue a new key.
+
+<Cards>
+  <Card icon="Key" title="Keys" href="/docs/concepts/keys" description="Anatomy, verification order, rotation." />
+  <Card icon="Shield" title="Scopes" href="/docs/concepts/scopes" description="Naming and enforcement." />
+  <Card icon="Clients" title="Clients & templates" href="/docs/concepts/clients" description="Consumers, rate limits, IP rules." />
+  <Card icon="Route" title="Endpoints" href="/docs/concepts/endpoints" description="Route registry and auto-discovery." />
+</Cards>

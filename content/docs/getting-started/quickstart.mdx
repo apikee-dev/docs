@@ -1,0 +1,134 @@
+---
+title: API key authentication quickstart
+description: Issue your first Apikee API key and protect an endpoint with Python, Node.js, Java, or .NET. Get started locally without running the platform.
+icon: Bolt
+---
+
+This gets you a signed, scoped, expiring API key and a route that rejects anything
+else — in local mode, so there is nothing to deploy and no account to make.
+
+## 1. Set a signing secret
+
+Every SDK reads the same variable. Keys signed with this secret verify in any
+service that shares it.
+
+```bash
+export APIKEE_SECRET=$(openssl rand -hex 32)
+```
+
+<Callout type="warn">
+  Treat this like a private key. Anyone holding it can mint valid keys for your
+  API. Keep it out of source control and out of client-side code.
+</Callout>
+
+## 2. Protect a route
+
+```python tab="Python"
+from apikee.fastapi import SecuredFastAPI, ApikeeDepends
+from apikee import ApikeeClaims
+
+app = SecuredFastAPI()   # reads APIKEE_SECRET
+
+@app.get("/v1/users")
+def list_users(claims: ApikeeClaims = ApikeeDepends()):
+    return {"tenant": claims.tenant}
+```
+
+```ts tab="Node.js"
+import express from 'express'
+import { apikeeMiddleware } from 'apikee/express'
+
+const app = express()
+app.use(apikeeMiddleware())   // reads APIKEE_SECRET
+
+app.get('/v1/users', (req, res) => res.json({ tenant: req.apikee!.tenant }))
+```
+
+```java tab="Java"
+// application.yml:  apikee.secrets: [ "${APIKEE_SECRET}" ]
+@GetMapping("/v1/users")
+public Map<String, Object> listUsers(HttpServletRequest request) {
+    ApikeeClaims claims = (ApikeeClaims) request.getAttribute("apikee.claims");
+    return Map.of("tenant", claims.tenant());
+}
+```
+
+```csharp tab=".NET"
+builder.Services.AddApikee(o => o.Secrets = [builder.Configuration["Apikee:Secret"]!]);
+app.UseApikee();
+
+app.MapGet("/v1/users", (HttpContext ctx) => {
+    var claims = (ApikeeClaims) ctx.Items["apikee.claims"]!;
+    return Results.Ok(new { claims.Tenant });
+});
+```
+
+## 3. Issue a key
+
+```python tab="Python"
+from apikee import Apikee
+
+apikee = Apikee()
+key = apikee.create("acme", scopes=["read:users"], expires_in="90d")
+print(key)   # apikee_… — shown once, store it now
+```
+
+```ts tab="Node.js"
+import { Apikee } from 'apikee'
+
+const apikee = new Apikee()
+const key = apikee.create({ tenant: 'acme', scopes: ['read:users'], expiresIn: '90d' })
+console.log(key)   // apikee_… — shown once, store it now
+```
+
+## 4. Call it
+
+```bash
+curl http://localhost:8000/v1/users -H "x-api-key: apikee_..."
+# {"tenant":"acme"}
+
+curl http://localhost:8000/v1/users -H "x-api-key: nonsense"
+# 401 {"error":"INVALID_KEY"}
+```
+
+That is the whole local-mode loop. No database was touched and no network request
+left your process.
+
+## Requiring a scope
+
+Verification proves the key is valid. Scopes decide what it may do.
+
+```python tab="Python"
+from apikee.fastapi import require_scope
+from fastapi import Depends
+
+@app.delete("/v1/users/{id}", dependencies=[Depends(require_scope("admin"))])
+def delete_user(id: str): ...
+```
+
+```ts tab="Node.js"
+import { requireScope } from 'apikee/express'
+
+app.delete('/v1/users/:id', requireScope('admin'), handler)
+```
+
+Read more in [Scopes](/docs/concepts/scopes).
+
+## Next: connect the platform
+
+Local mode cannot revoke a key, count a request, or show you who is calling what —
+the key is self-contained, so nothing central knows about it. Adding the platform
+keeps the same fast local check and layers those on top.
+
+<Cards>
+  <Card icon="Server"
+    title="Run the platform"
+    href="/docs/getting-started/self-hosting"
+    description="Docker Compose, in about five minutes."
+  />
+  <Card icon="Code"
+    title="Switch to server mode"
+    href="/docs/sdks"
+    description="Three extra environment variables."
+  />
+</Cards>

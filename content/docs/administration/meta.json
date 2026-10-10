@@ -1,0 +1,9 @@
+{
+  "title": "Administration",
+  "icon": "Settings",
+  "pages": [
+    "setup",
+    "authentication",
+    "teams"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "title": "REST API",
+  "icon": "Api",
+  "pages": [
+    "index",
+    "validate",
+    "clients",
+    "endpoints",
+    "projects"
+  ]
+}

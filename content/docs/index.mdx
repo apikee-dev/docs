@@ -1,0 +1,87 @@
+---
+title: Apikee documentation overview
+description: Learn how Apikee manages API keys, scoped access, developer documentation, and usage analytics with SDKs and a self-hosted platform.
+icon: Book
+---
+
+Apikee gives your API the things every API ends up needing — issued keys, scoped
+access, published docs, usage you can see — without building that platform yourself
+and without handing your traffic to someone else.
+
+It is MIT licensed, self-hosted, and has no paid tier gating any feature described
+in these docs.
+
+## The shape of it
+
+Two pieces, and they are deliberately unequal in importance:
+
+**An SDK in your API.** One decorator, middleware or filter. It verifies keys
+**locally, in your process** — HMAC signature, scopes and expiry checked on the CPU
+in about 0.1ms, with no network call on the hot path. If Apikee is down, your API
+keeps serving.
+
+**A platform beside it.** A web app where you issue keys, define endpoints and
+scopes, read request logs, and hand developers a self-service portal. Your
+infrastructure, your database.
+
+<Cards>
+  <Card icon="Bolt"
+    title="Quickstart"
+    href="/docs/getting-started/quickstart"
+    description="A protected endpoint in about two minutes."
+  />
+  <Card icon="Server"
+    title="Self-hosting"
+    href="/docs/getting-started/self-hosting"
+    description="Docker Compose, one-line installer, or your own orchestrator."
+  />
+  <Card icon="Concepts"
+    title="How it fits together"
+    href="/docs/concepts"
+    description="Workspaces, projects, environments, clients, keys."
+  />
+  <Card icon="Api"
+    title="REST API"
+    href="/docs/api"
+    description="Everything the dashboard does, over HTTP."
+  />
+</Cards>
+
+## Pick your SDK
+
+| Language | Install | Frameworks |
+| --- | --- | --- |
+| [Python](/docs/sdks/python) | `pip install apikee` | FastAPI · Flask · any ASGI |
+| [Node.js](/docs/sdks/node) | `npm install apikee` | Express · Fastify · Hono |
+| [Java](/docs/sdks/java) | `dev.apikee:apikee-spring` | Spring Boot |
+| [.NET](/docs/sdks/dotnet) | `dotnet add package Apikee` | ASP.NET Core |
+
+All four verify keys the same way and are interchangeable — a key issued for one
+service verifies in a service written in another language, as long as they share a
+signing secret.
+
+## Two modes
+
+Every SDK runs in one of two modes, and you can start in the first and move to the
+second without changing your route code.
+
+**Local mode** needs nothing but a signing secret. Keys are self-contained: the
+tenant, scopes and expiry are signed into the key itself, so verification is pure
+CPU. No platform, no database, no network. This is enough for many services.
+
+**Server mode** adds a `serverKey` and `projectEnv` pointing at your Apikee
+instance. You keep the same local fast path, and additionally get revocation,
+per-key usage logs, IP allow-lists, rate limits and auto-generated docs.
+
+<Callout type="info">
+  Local mode has zero dependencies. If all you want is signed, scoped, expiring
+  keys, you never have to run the platform at all.
+</Callout>
+
+## Where things live
+
+| | |
+| --- | --- |
+| Source | [github.com/apikee-dev](https://github.com/apikee-dev) |
+| Container image | [`usmhic/apikee`](https://hub.docker.com/r/usmhic/apikee) |
+| Licence | MIT, every component |

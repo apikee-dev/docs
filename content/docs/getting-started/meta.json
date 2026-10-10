@@ -1,0 +1,9 @@
+{
+  "title": "Getting started",
+  "icon": "Rocket",
+  "pages": [
+    "quickstart",
+    "self-hosting",
+    "configuration"
+  ]
+}

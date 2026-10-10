@@ -1,0 +1,12 @@
+{
+  "title": "Core concepts",
+  "icon": "Concepts",
+  "pages": [
+    "index",
+    "keys",
+    "scopes",
+    "clients",
+    "endpoints",
+    "workspaces"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "title": "Platform",
+  "icon": "Dashboard",
+  "pages": [
+    "developer-portal",
+    "openapi",
+    "analytics",
+    "ai"
+  ]
+}
