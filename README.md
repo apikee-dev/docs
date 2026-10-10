@@ -1,7 +1,7 @@
 # Apikee documentation
 
 The documentation repository for Apikee, built with Next.js and Fumadocs.
-GitHub Actions publishes a standalone Next.js Docker image to Docker Hub.
+GitHub Actions publishes a standalone Next.js Docker image to GitHub Container Registry.
 
 ## Develop
 
@@ -51,14 +51,16 @@ Route your public domain to the container through your reverse proxy.
 
 ## Publish from GitHub Actions
 
-Set repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`, as in the
-platform repository. Optionally set repository variables `DOCS_SITE_URL` (an
-origin such as `https://docs.example.com`, without a path) and `DOCS_BASE_PATH`
-(empty by default). Both validation and Docker builds use these values.
+No registry secrets are required; the workflow publishes to
+`ghcr.io/apikee-dev/apikee-docs` using its `GITHUB_TOKEN`. Make the package public
+in GitHub package settings to allow unauthenticated pulls. Optionally set
+repository variables `DOCS_SITE_URL` (an origin such as
+`https://docs.example.com`, without a path) and `DOCS_BASE_PATH` (empty by
+default). Both validation and Docker builds use these values.
 
 The **Documentation** workflow installs from the lockfile, lints, type-checks,
 builds, and audits SEO and local links. After validation, pushes to `main` and
-`dev` build and publish `DOCKERHUB_USERNAME/apikee-docs` for `linux/amd64` and
+`dev` build and publish `ghcr.io/apikee-dev/apikee-docs` for `linux/amd64` and
 `linux/arm64`, with GitHub Actions caching, SBOM, and provenance enabled.
 Pull requests run validation without publishing. Manual runs publish only when
 the selected branch is `main` or `dev`.
