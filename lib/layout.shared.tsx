@@ -4,7 +4,7 @@ import { githubUrl } from './shared';
 
 export function baseOptions(): BaseLayoutProps {
   return {
-    nav: { title: <><Brand /><span className="brand-label">Docs</span></>, transparentMode: 'none' },
+    nav: { title: <Brand />, transparentMode: 'none' },
     githubUrl,
   };
 }
