@@ -3,6 +3,7 @@ import { Card as FumaCard, Cards } from 'fumadocs-ui/components/card';
 import type { MDXComponents } from 'mdx/types';
 import type { ComponentProps } from 'react';
 import { renderIcon } from '@/lib/icons';
+import { PackageLinks } from '@/components/package-links';
 
 /**
  * Card that accepts `icon="Name"` from the shared registry.
@@ -22,6 +23,7 @@ export function getMDXComponents(components?: MDXComponents) {
     ...defaultMdxComponents,
     Card,
     Cards,
+    PackageLinks,
     ...components,
   } satisfies MDXComponents;
 }
