@@ -16,9 +16,9 @@ export default function Layout({ children }: LayoutProps<'/docs'>) {
       nav={{ ...nav, mode: 'top' }}
       tabMode="navbar"
       tabs={[
-        { title: 'Guides', url: '/docs/getting-started', urls: new Set(['/docs', '/docs/getting-started', '/docs/concepts']) },
+        { title: 'Guides', url: '/docs/getting-started/quickstart', urls: new Set(['/docs', '/docs/getting-started', '/docs/concepts', '/docs/security']) },
         { title: 'SDKs', url: '/docs/sdks' },
-        { title: 'Platform', url: '/docs/platform', urls: new Set(['/docs/platform', '/docs/administration']) },
+        { title: 'Platform', url: '/docs/platform/developer-portal', urls: new Set(['/docs/platform', '/docs/administration']) },
         { title: 'API reference', url: '/docs/api' },
       ]}
       sidebar={{ footer: <div className="docs-sidebar-resources"><Link href="/docs/sdks#packages"><Package size={15} aria-hidden="true" /> Packages & downloads</Link><a href={dockerHubUrl} target="_blank" rel="noopener noreferrer">Apikee Platform on Docker Hub <ArrowUpRight size={13} aria-hidden="true" /></a></div> }}
