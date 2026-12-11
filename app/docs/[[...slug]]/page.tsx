@@ -6,7 +6,7 @@ import {
   DocsTitle,
   MarkdownCopyButton,
   ViewOptionsPopover,
-} from 'fumadocs-ui/layouts/docs/page';
+} from 'fumadocs-ui/layouts/notebook/page';
 import { notFound } from 'next/navigation';
 import { getMDXComponents } from '@/components/mdx';
 import type { Metadata } from 'next';
@@ -31,14 +31,17 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   breadcrumbs.push({ '@type': 'ListItem', position: breadcrumbs.length + 1, name: page.data.title, item: pageUrl(page.url) });
 
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full}>
+    <DocsPage toc={page.data.toc} full={page.data.full} className="docs-article">
       <StructuredData data={{ '@context': 'https://schema.org', '@graph': [
         { '@type': 'TechArticle', headline: page.data.title, description: page.data.description, url: pageUrl(page.url), mainEntityOfPage: pageUrl(page.url), inLanguage: 'en', author: { '@type': 'Organization', name: 'Apikee', url: 'https://github.com/apikee-dev' }, isPartOf: { '@type': 'WebSite', name: siteName, url: pageUrl('/') } },
         { '@type': 'BreadcrumbList', itemListElement: breadcrumbs },
       ] }} />
-      <DocsTitle>{page.data.title}</DocsTitle>
-      <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
-      <div className="flex flex-row gap-2 items-center border-b pb-6">
+      <header className="docs-article-header">
+        <p className="docs-section-label">APIKEE / {page.slugs[0]?.replaceAll('-', ' ') ?? 'DOCUMENTATION'}</p>
+        <DocsTitle>{page.data.title}</DocsTitle>
+        <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
+      </header>
+      <div className="docs-page-actions">
         <MarkdownCopyButton markdownUrl={markdownUrl} />
         <ViewOptionsPopover
           markdownUrl={markdownUrl}
