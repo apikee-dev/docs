@@ -26,7 +26,7 @@ The server, apps and SDK repositories follow the same flow:
 
 | Branch | What lands there | What gets published |
 | --- | --- | --- |
-| `dev` | Day-to-day work; pull requests target it | Pre-releases: `X.Y.Z-dev.N` packages, `:dev` images, app pre-releases |
+| `dev` | Day-to-day work; pull requests target it | Pre-releases: `X.Y.Z-dev.N` packages on npm, PyPI and NuGet (Java publishes stable releases only), `:dev` images, app pre-releases |
 | `main` | Merged from `dev` when ready | Stable releases, versioned by [release-please](https://github.com/googleapis/release-please) from [Conventional Commits](https://www.conventionalcommits.org/) |
 
 Use stable versions in production and pin them: `:X.Y.Z` images and exact package
