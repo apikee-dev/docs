@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { SiDotnet, SiNodedotjs, SiOpenjdk, SiPython } from 'react-icons/si';
-import { dockerHubUrl, ghcrUrl, sdkPackages } from '@/lib/packages';
+import { appReleasesUrl, dashboardImageUrl, dockerHubUrl, ghcrUrl, sdkPackages } from '@/lib/packages';
 
 const icons = { node: SiNodedotjs, python: SiPython, java: SiOpenjdk, dotnet: SiDotnet };
 
@@ -35,7 +35,9 @@ export function PackageLinks({ sdk }: { sdk?: string }) {
           </article>;
         })}
       </div>
-      {!sdk && <div className="container-package"><div><span className="container-label">SELF-HOSTED</span><strong>Apikee Platform</strong><code>docker pull usmhic/apikee:latest</code></div><div className="container-package-links"><a href={dockerHubUrl} target="_blank" rel="noopener noreferrer">Docker Hub <ArrowUpRight size={14} aria-hidden="true" /></a><a href={ghcrUrl} target="_blank" rel="noopener noreferrer">GHCR <ArrowUpRight size={14} aria-hidden="true" /></a><a href={dockerHubUrl} target="_blank" rel="noopener noreferrer"><RegistryBadge src="https://img.shields.io/docker/pulls/usmhic/apikee" label="Docker Hub total pulls" /></a></div></div>}
+      {!sdk && <div className="container-package"><div><span className="container-label">SELF-HOSTED</span><strong>Apikee server</strong><code>docker pull usmhic/apikee:latest</code></div><div className="container-package-links"><a href={dockerHubUrl} target="_blank" rel="noopener noreferrer">Docker Hub <ArrowUpRight size={14} aria-hidden="true" /></a><a href={ghcrUrl} target="_blank" rel="noopener noreferrer">GHCR <ArrowUpRight size={14} aria-hidden="true" /></a><a href={dockerHubUrl} target="_blank" rel="noopener noreferrer"><RegistryBadge src="https://img.shields.io/docker/pulls/usmhic/apikee" label="Docker Hub total pulls" /></a></div></div>}
+      {!sdk && <div className="container-package"><div><span className="container-label">WEB DASHBOARD</span><strong>Apikee web dashboard</strong><code>docker pull ghcr.io/apikee-dev/apikee-web:latest</code></div><div className="container-package-links"><a href={dashboardImageUrl} target="_blank" rel="noopener noreferrer">GHCR <ArrowUpRight size={14} aria-hidden="true" /></a><Link href="/docs/apps/web-dashboard">Guide <ArrowRight size={14} aria-hidden="true" /></Link></div></div>}
+      {!sdk && <div className="container-package"><div><span className="container-label">DESKTOP & MOBILE</span><strong>Windows, macOS, Android and iOS apps</strong><code>github.com/apikee-dev/platform/releases</code></div><div className="container-package-links"><a href={appReleasesUrl} target="_blank" rel="noopener noreferrer">Downloads <ArrowUpRight size={14} aria-hidden="true" /></a><Link href="/docs/apps">Guide <ArrowRight size={14} aria-hidden="true" /></Link></div></div>}
     </div>
   );
 }

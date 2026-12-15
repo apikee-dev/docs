@@ -6,4 +6,6 @@ export const sdkPackages = [
 ];
 
 export const dockerHubUrl = 'https://hub.docker.com/r/usmhic/apikee';
-export const ghcrUrl = 'https://github.com/apikee-dev/platform/pkgs/container/platform';
+export const ghcrUrl = 'https://github.com/apikee-dev/apikee/pkgs/container/apikee';
+export const dashboardImageUrl = 'https://github.com/apikee-dev/platform/pkgs/container/apikee-web';
+export const appReleasesUrl = 'https://github.com/apikee-dev/platform/releases';

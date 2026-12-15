@@ -1,0 +1,77 @@
+---
+title: Desktop apps
+description: Install the Apikee apps for Windows and macOS, sign in to your server, and learn how app lock and key handling work on the desktop.
+icon: Desktop
+---
+
+## Windows
+
+A WinUI 3 app for Windows 10 (2004) and later, x64 or Arm64.
+
+1. Download `apikee-windows-<version>-x64.zip` (or `-arm64.zip`) from the
+   [releases](https://github.com/apikee-dev/platform/releases).
+2. Check it against `SHA256SUMS.txt`:
+   ```powershell
+   Get-FileHash .\apikee-windows-<version>-x64.zip -Algorithm SHA256
+   ```
+3. Extract it anywhere and run `Apikee.exe`. It is self-contained: no .NET or
+   Windows App SDK install needed.
+
+<Callout type="warn">
+  The Windows build is not code-signed yet, so SmartScreen will warn the first time
+  you run it. Check the hash before choosing **Run anyway**.
+</Callout>
+
+- The session token is kept in the **Windows Credential Locker**, per user.
+- With **Windows Hello** set up, the app locks when it reopens a saved session and
+  after five minutes in the background, and unlocks with your face, fingerprint or
+  PIN.
+- While a new key is on screen, the window is excluded from screenshots, recordings
+  and screen sharing.
+- A copied key is kept out of clipboard history and cloud clipboard sync, and is
+  cleared after 60 seconds if it is still on the clipboard.
+
+## macOS
+
+A SwiftUI app for macOS 14 Sonoma and later, Apple silicon and Intel.
+
+1. Download `apikee-macos-<version>.dmg` from the
+   [releases](https://github.com/apikee-dev/platform/releases) and check it against
+   `SHA256SUMS.txt` (`shasum -a 256 apikee-macos-<version>.dmg`).
+2. Open it and drag **Apikee** to **Applications**.
+
+Releases built with the project's Apple credentials are signed with a Developer ID
+and notarized. A build without them is ad-hoc signed: the first time, right-click
+the app and choose **Open**.
+
+- The session token is kept in the **Keychain**, readable only on this Mac after it
+  has been unlocked once.
+- The app locks when it reopens a saved session and after five minutes in the
+  background, and unlocks with **Touch ID** or your password.
+- While a new key is on screen, Apikee's windows are hidden from screenshots,
+  recordings and screen sharing.
+- A copied key is marked concealed, so clipboard managers that honour that marker
+  skip it, and is cleared after 60 seconds unless you copied something else.
+
+## Signing in
+
+Enter your server's address, for example `apikee.example.com`; `https://` is
+assumed. Plain `http://` is accepted only for `localhost`, for local development.
+Then sign in with your email and password, plus your authenticator code if two-factor
+authentication is on.
+
+Signing out ends the session on the server and removes the token from the device.
+
+## Build it yourself
+
+```bash
+git clone https://github.com/apikee-dev/platform && cd platform/apps
+
+# Windows (on Windows with the .NET 10 SDK)
+dotnet test --project windows/Apikee.Core.Tests
+dotnet publish windows/Apikee.Windows -c Release -r win-x64 --self-contained
+
+# macOS (Xcode 16 or later, XcodeGen)
+cd apple/ApikeeKit && swift test && cd ..
+xcodegen generate && open Apikee.xcodeproj
+```

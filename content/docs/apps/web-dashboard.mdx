@@ -1,0 +1,95 @@
+---
+title: Web dashboard
+description: Run the Apikee web dashboard container next to your Apikee server, configure its API proxy, and understand its security headers.
+icon: Web
+---
+
+A deliberately small single-page app: overview, key health, keys and activity. It
+ships as a non-root nginx container that serves the app and proxies `/api` to your
+Apikee server, so the session cookie is first-party and JavaScript never handles a
+token.
+
+## Run it
+
+```bash
+docker run -d -p 8080:8080 \
+  -e APIKEE_URL=http://apikee:4321 \
+  ghcr.io/apikee-dev/apikee-web:latest
+```
+
+`APIKEE_URL` is the server's base URL as the container sees it, without a trailing
+slash. `GET /healthz` returns `ok` for health checks.
+
+Then tell the server to trust the dashboard's address. Sign-in requests carry the
+dashboard's origin, and the server rejects origins it does not know:
+
+```bash
+# on the Apikee server
+AUTH_TRUSTED_ORIGINS=https://keys.example.com
+```
+
+Comma-separate several origins. Entries must be exact `http(s)` origins; anything
+else is ignored with a warning in the server log.
+
+### Next to Docker Compose
+
+```yaml
+services:
+  dashboard:
+    image: ghcr.io/apikee-dev/apikee-web:latest
+    environment:
+      APIKEE_URL: http://apikee:4321   # the service name in apikee's compose file
+    ports:
+      - "8080:8080"
+    depends_on: [apikee]
+```
+
+Put TLS in front of it, just like the server. If the server's `APP_URL` is HTTPS,
+its session cookie is `Secure`, so the dashboard must be served over HTTPS too.
+
+## Image tags
+
+| Tag | What it is |
+| --- | --- |
+| `:latest`, `:X.Y.Z`, `:X.Y`, `:X` | Stable releases from `main` |
+| `:dev`, `:X.Y.Z-dev.N` | Pre-releases from every push to `dev` |
+| `:sha-<commit>` | One exact build |
+
+Images are multi-arch (`linux/amd64`, `linux/arm64`) and carry an SBOM and build
+provenance attestation. Pin `:X.Y.Z` in production.
+
+## Security
+
+The container sends these headers on every response:
+
+| Header | Value |
+| --- | --- |
+| `Content-Security-Policy` | `default-src 'self'`, with no inline scripts or styles, `frame-ancestors 'none'` |
+| `Cross-Origin-Opener-Policy` / `-Resource-Policy` | `same-origin` |
+| `Permissions-Policy` | camera, microphone, geolocation, payment and USB off |
+| `Strict-Transport-Security` | one year, sub-domains (browsers apply it only over HTTPS) |
+| `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy` | `DENY`, `nosniff`, `no-referrer` |
+| `X-Robots-Tag` | `noindex, nofollow` |
+| `Cache-Control` | `no-store` for `/api`, `no-cache` for the page, long-lived for hashed assets |
+
+The proxy accepts request bodies up to 64 KiB and strips `X-Powered-By`.
+
+In the app itself:
+
+- **Idle sign-out.** After 15 minutes without keyboard or pointer input, the
+  dashboard signs out. Time spent asleep or in a background tab counts.
+- **New keys** are masked until you choose **Show**. The browser cannot clear the
+  clipboard for you, so paste the key where it belongs and then copy something else.
+- Only the selected organization, project and environment are kept in
+  `localStorage`.
+
+## Build it yourself
+
+```bash
+git clone https://github.com/apikee-dev/platform
+cd platform/apps/web
+pnpm install
+APIKEE_URL=http://localhost:4321 pnpm dev   # http://localhost:3001
+pnpm test && pnpm build
+docker build -t apikee-web .
+```

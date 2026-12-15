@@ -24,6 +24,11 @@ keeps serving.
 scopes, read request logs, and hand developers a self-service portal. Your
 infrastructure, your database.
 
+**Apps for everyday work.** A small [web dashboard](/docs/apps/web-dashboard) and
+native apps for [Windows, macOS](/docs/apps/desktop), [Android and iOS](/docs/apps/mobile)
+to check an environment, issue and disable keys and spot risky ones, with the
+session locked behind the device's own authentication.
+
 <Cards>
   <Card icon="Bolt"
     title="Quickstart"
@@ -44,6 +49,16 @@ infrastructure, your database.
     title="REST API"
     href="/docs/api"
     description="Everything the dashboard does, over HTTP."
+  />
+  <Card icon="Apps"
+    title="Apps"
+    href="/docs/apps"
+    description="Web dashboard plus Windows, macOS, Android and iOS."
+  />
+  <Card icon="Policy"
+    title="Security model"
+    href="/docs/security/overview"
+    description="What is enforced, where it stops, and what to do."
   />
 </Cards>
 
@@ -70,7 +85,8 @@ tenant, scopes and expiry are signed into the key itself, so verification is pur
 CPU. No platform, no database, no network. This is enough for many services.
 
 **Server mode** adds a `serverKey` and `projectEnv` pointing at your Apikee
-instance. You keep the same local fast path, and additionally get revocation,
+instance. You keep the same local fast path, and additionally get revocation
+(for keys validated through the server),
 per-key usage logs, IP allow-lists, rate limits and auto-generated docs.
 
 <Callout type="info">
@@ -82,6 +98,8 @@ per-key usage logs, IP allow-lists, rate limits and auto-generated docs.
 
 | | |
 | --- | --- |
-| Source | [github.com/apikee-dev](https://github.com/apikee-dev) |
-| Container image | [`ghcr.io/apikee-dev/platform`](https://github.com/apikee-dev/platform/pkgs/container/platform) |
+| Source | [github.com/apikee-dev](https://github.com/apikee-dev) · [how the repositories fit](/docs/open-source) |
+| Server image | [`ghcr.io/apikee-dev/apikee`](https://github.com/apikee-dev/apikee/pkgs/container/apikee) or [`usmhic/apikee`](https://hub.docker.com/r/usmhic/apikee) on Docker Hub |
+| Apps | [Web dashboard image and Windows, macOS, Android and iOS apps](/docs/apps) |
+| Security | [Security model](/docs/security/overview) · [report a vulnerability](/docs/security/reporting) |
 | Licence | MIT, every component |

@@ -17,11 +17,12 @@ the right place for values you want baked into a deployment.
 | --- | --- | --- |
 | `APIKEE_SECRET` | — | **Required.** 32-byte hex (`openssl rand -hex 32`). Signs every key. |
 | `APP_URL` | — | Public HTTPS address. OAuth callbacks and emailed links are built from it. |
+| `AUTH_TRUSTED_ORIGINS` | — | Extra origins allowed to sign in with a session cookie, comma-separated exact `http(s)` origins. Set it to the [web dashboard](/docs/apps/web-dashboard)'s address when it runs on its own origin. Invalid entries are ignored with a warning. |
 | `APP_NAME` | `Apikee` | Shown in the UI and in emails. |
 | `PORT` | `4321` | Host port published by Compose. |
 | `NODE_ENV` | `production` | |
 | `LOG_LEVEL` | `info` | |
-| `APIKEE_IMAGE` | `ghcr.io/apikee-dev/platform:latest` | Image used by Compose. |
+| `APIKEE_IMAGE` | `usmhic/apikee:latest` | Image used by Compose. `ghcr.io/apikee-dev/apikee:latest` is the same image. |
 
 ## Data stores
 
