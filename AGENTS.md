@@ -32,6 +32,8 @@ components/mdx.tsx  MDX components available in pages (Callout, Cards/Card, Tabs
 lib/icons.tsx       Icon names usable as `icon:` in front matter and in <Card icon="…">
 lib/seo.ts          Metadata and structured data
 scripts/verify-build.mjs  Post-build SEO and link checks
+scripts/screenshots.mjs   README screenshots (run by the Screenshots workflow)
+docs/images/        README screenshots
 ```
 
 ## Conventions
