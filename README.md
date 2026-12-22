@@ -1,43 +1,86 @@
 # Apikee documentation
 
-The documentation repository for Apikee, built with Next.js and Fumadocs.
-GitHub Actions publishes a standalone Next.js Docker image to GitHub Container Registry.
+[![Documentation](https://github.com/apikee-dev/docs/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/apikee-dev/docs/actions/workflows/docs.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Develop
+Source of the Apikee documentation site at [apikee.com/docs](https://apikee.com/docs), built with
+Next.js and Fumadocs. GitHub Actions publishes it as a standalone Next.js image,
+`ghcr.io/apikee-dev/apikee-docs`.
 
-Use Node.js 24 and npm:
+## Quick start with Docker
 
 ```sh
+cp .env.example .env
+docker compose up --build
+```
+
+Open http://localhost:3000. The image build runs the production build and the same link and SEO checks as CI.
+
+## Local development
+
+Prerequisites: Node.js 24 and npm.
+
+```sh
+cp .env.example .env   # optional: defaults work for local development
 npm ci
-npm run dev
+npm run dev            # http://localhost:3000 with hot reload
+```
+
+Checks (CI runs all of them):
+
+```sh
 npm run lint
 npm run types:check
 npm run build
 npm run verify:build
-npm start
+npm start              # serve the production build
 ```
 
-Local development defaults to the domain root. To build for a different public URL:
+The build fetches badge images from img.shields.io to read their size, so it needs internet access.
+
+## Project structure
+
+```
+content/docs/        MDX pages and sidebar order (meta.json)
+app/                 Next.js routes: home page, docs layout, search API, OG images, sitemap, robots, llms.txt
+components/          MDX components, brand, search and structured data
+lib/                 Site identity, public URL helpers and SEO metadata
+public/              Logos, favicon and static assets
+scripts/             verify-build.mjs: SEO, link and asset checks on the standalone build
+Dockerfile           Multi-stage image: deps -> build -> non-root standalone runner
+compose.yaml         Builds and runs the site locally
+```
+
+## Configuration
+
+Both settings are read at build time and listed in [`.env.example`](.env.example):
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_ORIGIN` | `https://docs.apikee.dev` | Public origin for canonical URLs, sitemap and metadata |
+| `NEXT_PUBLIC_BASE_PATH` | empty | URL prefix such as `/help` when not served from the root |
+
+To build for another public URL:
 
 ```sh
 NEXT_PUBLIC_SITE_ORIGIN=https://docs.example.com npm run build
 NEXT_PUBLIC_SITE_ORIGIN=https://docs.example.com npm run verify:build
 ```
 
-Environment syntax above is for POSIX shells; in PowerShell set
+That syntax is for POSIX shells; in PowerShell set
 `$env:NEXT_PUBLIC_SITE_ORIGIN` and `$env:NEXT_PUBLIC_BASE_PATH` before the commands.
-Set `NEXT_PUBLIC_BASE_PATH` to a path such as `/help` if serving beneath a URL
-prefix. These values are baked into the build, so rebuild when changing them.
+These values are baked into the build, so rebuild when changing them.
 
 ## Build and run with Docker
 
 ```sh
 docker build -t apikee-docs .
 docker run --rm -p 3000:3000 apikee-docs
+# or: docker compose up --build
 ```
 
-Open http://localhost:3000. The image runs as a non-root user and includes the
-standalone server, static assets, and public files. It listens on port 3000.
+The image runs as a non-root user and includes the
+standalone server, static assets, and public files. It listens on port 3000 and has a Docker `HEALTHCHECK` on the site root.
 
 The default public origin for canonical URLs and metadata is
 `https://docs.apikee.dev`. Override it when building for another host:
@@ -104,15 +147,7 @@ Do not block `_next` assets; crawlers need them to render the site.
 
 ## Contributing
 
-Pull requests go to `dev`. Before you open one, run `npm run lint`, `npm run types:check`, `npm run build` and
-`npm run verify:build`.
-
-- **Document only what is built.** Every page describes behaviour that exists in the released code. Mark
-  planned or partial features as such, and link the code or issue.
-- **No real credentials.** Examples use placeholders such as `<your-api-key>` or obviously synthetic values.
-- **Security pages.** If a change affects what Apikee protects, update
-  `content/docs/security/overview.mdx` in the same pull request.
-
+Pull requests go to `dev`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the writing rules and the checks to run.
 Report security issues privately, as described in the
 [security policy](https://github.com/apikee-dev/.github/blob/main/SECURITY.md).
 
