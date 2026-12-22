@@ -1,0 +1,23 @@
+name: Docs problem
+description: Something is wrong, missing or unclear in the documentation
+labels: [documentation]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      placeholder: https://apikee.com/docs/...
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or unclear?
+      description: Include the exact sample or sentence, and what happened when you tried it.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SDK or server version, if relevant
+      placeholder: e.g. npm apikee 0.1.2
