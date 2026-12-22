@@ -16,3 +16,6 @@ npm-debug.log*
 Dockerfile
 .dockerignore
 README.md
+compose.yaml
+.editorconfig
+.gitattributes
