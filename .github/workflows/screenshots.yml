@@ -18,12 +18,15 @@ concurrency:
 jobs:
   capture:
     runs-on: ubuntu-latest
+    # Manual runs commit the new images to the branch they ran on; pull requests only upload them.
+    permissions:
+      contents: write
     env:
       NEXT_TELEMETRY_DISABLED: 1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false
+          persist-credentials: ${{ github.event_name == 'workflow_dispatch' }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
@@ -46,3 +49,12 @@ jobs:
           name: screenshots
           path: docs/images/*.png
           if-no-files-found: error
+      - name: Commit the images (manual runs only)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add "$GITHUB_WORKSPACE/docs/images"
+          git diff --cached --quiet && { echo "Screenshots unchanged"; exit 0; }
+          git commit -m "docs: update screenshots"
+          git push
