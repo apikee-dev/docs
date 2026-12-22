@@ -1,0 +1,15 @@
+# Runs the documentation site from source: docker compose up --build
+# Settings come from .env (copy .env.example). Open http://localhost:3000
+name: apikee-docs
+
+services:
+  docs:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_ORIGIN: ${NEXT_PUBLIC_SITE_ORIGIN:-http://localhost:3000}
+        NEXT_PUBLIC_BASE_PATH: ${NEXT_PUBLIC_BASE_PATH:-}
+    image: apikee-docs:local
+    ports:
+      - "${DOCS_PORT:-3000}:3000"
+    restart: unless-stopped
