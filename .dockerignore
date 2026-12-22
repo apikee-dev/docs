@@ -19,3 +19,6 @@ README.md
 compose.yaml
 .editorconfig
 .gitattributes
+AGENTS.md
+CLAUDE.md
+CONTRIBUTING.md

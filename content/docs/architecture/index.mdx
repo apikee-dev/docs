@@ -1,0 +1,93 @@
+---
+title: How Apikee is built
+description: The components of Apikee, how a request flows through them, and the design decisions that keep your API fast and available when the platform is slow or down.
+icon: Route
+---
+
+Apikee is built around one rule: **the platform must never sit on your API's critical path
+unless you ask it to.** Everything else follows from that.
+
+## The components
+
+```text
+ Your API consumers
+        │  x-api-key: apikee_…
+        ▼
+┌──────────────────────────┐   server mode only    ┌────────────────────────────────────┐
+│ Your API                  │  validate + log ─────▶│ Apikee server (one container)       │
+│ + Apikee SDK              │◀──── accept/deny ─────│  console · REST API · validation    │
+│   Node · Python · Java ·  │                       │  developer portal · AI assistant    │
+│   .NET                    │                       └──────┬───────────┬───────────┬─────┘
+│ local check: HMAC,        │                              │           │           │
+│ scopes, expiry (~0.1 ms)  │                       ┌──────▼───┐ ┌─────▼────┐ ┌────▼──────────┐
+└──────────────────────────┘                       │PostgreSQL│ │ MongoDB  │ │ Object storage│
+                                                    │projects, │ │ request  │ │ generated     │
+  Your team                                         │clients,  │ │ logs     │ │ OpenAPI docs  │
+  ┌──────────────────────────┐   HTTPS /api         │keys      │ │          │ │ (S3 API)      │
+  │ Web dashboard · Windows · │────────────────────▶└──────────┘ └──────────┘ └───────────────┘
+  │ macOS · iOS · Android     │
+  └──────────────────────────┘
+```
+
+| Component | Repository | Job | State |
+| --- | --- | --- | --- |
+| SDKs | [node](https://github.com/apikee-dev/node), [python](https://github.com/apikee-dev/python), [java](https://github.com/apikee-dev/java), [dotnet](https://github.com/apikee-dev/dotnet) | Create and verify keys inside your API; in server mode, report to the platform | Stateless |
+| Server | [apikee](https://github.com/apikee-dev/apikee) | Console, REST API, validation, request logs, developer portal | Stateless container |
+| PostgreSQL | — | Projects, clients, keys (hashes only), endpoints, settings | **The data that matters** |
+| MongoDB | — | Request logs, analytics, rate-limit accounting | High volume, append-mostly |
+| Object storage | — | Generated OpenAPI documents (S3-compatible API) | Regenerable |
+| Clients | [platform](https://github.com/apikee-dev/platform) | Web dashboard and native apps over the server's HTTP API | No backend of their own |
+| Docs | [docs](https://github.com/apikee-dev/docs) | This site | Stateless container |
+
+## Two modes, one key format
+
+**Local mode** (the default). The SDK checks the signature, scopes and expiry on the CPU.
+Nothing leaves your process. A key is signed claims, so there is nothing to look up.
+
+**Server mode** (set `APIKEE_BASE_URL` and `APIKEE_SERVER_KEY`). The local check still runs
+first, so forged and expired keys never reach the network. On top of it the SDKs talk to the
+platform in the background: they register the endpoints your API serves and create a client
+when you issue a key. The platform's [validation endpoint](/docs/api/validate) runs the
+checks that need shared state (revocation, client status, IP allow-list, request signature,
+rate limits) and writes the request log.
+
+```text
+request ─▶ SDK: format + HMAC + expiry ──fail──▶ 401 (no network call)
+                    │ pass
+                    ├──▶ your handler
+                    └──▶ server mode: register this endpoint (background, once per route)
+
+server-side checks ─▶ POST /api/v1/client/{id}  (key row, client, IP, signature, rate limit, log)
+                         ├─ deny  ─▶ 401 / 403 / 429
+                         ├─ allow ─▶ continue
+                         └─ server unreachable ─▶ allow (failOpen, the default) or deny
+```
+
+<Callout type="warn">
+  Today the built-in middlewares (Express, Fastify, Hono, FastAPI, Flask, the Spring filter and
+  `UseApikee()`) run the local check and register endpoints, but they do **not** call the
+  validation endpoint on each request. Per-request revocation, logs, allow-lists and rate limits
+  apply where your code calls the SDK's server client (`validate()` in Node, Python and Java,
+  `ValidateAsync()` in .NET). Wiring that call into the middlewares, with a short cache so the
+  hot path stays fast, is the next step on the roadmap described in [Scaling](/docs/architecture/scaling).
+</Callout>
+
+## Design decisions
+
+| Decision | Why | Trade-off |
+| --- | --- | --- |
+| Signed, self-contained keys | Verification is pure CPU and works offline | A key can't be revoked in local mode before it expires; use short expiries or server mode |
+| Cheapest checks first | Forged keys cost nothing, and an attacker can't burn a tenant's rate-limit budget with invalid keys | Revocation and rate limits need the server-side check |
+| Fail open by default | An Apikee outage doesn't take your API down | While the server is unreachable, server-side checks are skipped; set `failOpen: false` where that matters more |
+| PostgreSQL and MongoDB kept apart | Log volume can never slow down or fill the store that holds keys | Two databases to operate |
+| One stateless server image | Scale by adding replicas; migrations take a Postgres advisory lock, so replicas can start together | All features scale together |
+| Same key format in four SDKs | A key issued by a Python service verifies in a Java one | Format changes need all four SDKs; shared test vectors keep them honest |
+| Clients have no backend | Fewer moving parts and one security boundary (the server) | Features need server endpoints first |
+
+## Where to go next
+
+<Cards>
+  <Card icon="Server" title="Hosting" href="/docs/architecture/hosting" description="Where each service runs, from one VM to a multi-region setup." />
+  <Card icon="Analytics" title="Scaling" href="/docs/architecture/scaling" description="What grows first, how to scale it, and which extra services are worth it." />
+  <Card icon="Terminal" title="Tutorial" href="/docs/learn/space-cantina" description="Learn the key model hands-on in 20 minutes." />
+</Cards>

@@ -1,0 +1,216 @@
+---
+title: "Tutorial: open the Space Cantina"
+description: A hands-on, 20-minute tutorial. Protect a small Express API with Apikee keys, scopes, expiry and secret rotation, and learn why each check exists.
+icon: Terminal
+---
+
+Welcome aboard. You've just inherited the **Space Cantina**, the only diner between
+here and Alpha Centauri. Hungry crews order through your API, and right now anyone can
+order anything, including closing the kitchen. In about 20 minutes you'll fix that,
+and learn how Apikee keys work along the way.
+
+What you'll build:
+
+| Route | Who may call it |
+| --- | --- |
+| `GET /menu` | Anyone in the galaxy |
+| `POST /orders` | Any crew with a valid key |
+| `POST /kitchen/close` | Only keys with the `kitchen:admin` scope |
+
+You need **Node.js 22 or later** and `curl`. No database, no account, no Docker: this
+tutorial runs Apikee in local mode, where keys are checked inside your process.
+
+## 1. Set up the station
+
+```bash
+mkdir space-cantina && cd space-cantina
+npm init -y && npm pkg set type=module
+npm install apikee express
+```
+
+Every Apikee SDK signs keys with one secret. Generate yours:
+
+```bash
+export APIKEE_SECRET=$(openssl rand -hex 32)
+```
+
+<Callout type="warn">
+  Whoever holds this secret can mint keys for your API. Keep it out of git and out of
+  browsers. In a real project it lives in `.env` or your secret manager.
+</Callout>
+
+## 2. Open the doors
+
+Create `server.js`:
+
+```js title="server.js"
+import express from 'express'
+import { apikeeMiddleware, requireScope } from 'apikee/express'
+
+const app = express()
+app.use(express.json())
+
+// Public: anyone in the galaxy can read the menu.
+app.get('/menu', (req, res) => {
+  res.json([
+    { item: 'Nebula Noodles', price: 12 },
+    { item: 'Comet Cola', price: 3 },
+    { item: 'Black Hole Brownie', price: 7 },
+  ])
+})
+
+// Every route registered after this line needs a valid key.
+app.use(apikeeMiddleware({}))   // reads APIKEE_SECRET
+
+app.post('/orders', (req, res) => {
+  res.status(201).json({ crew: req.apikee.tenant, item: req.body.item, status: 'sent to the kitchen' })
+})
+
+// Only keys with the kitchen:admin scope can close the kitchen.
+app.post('/kitchen/close', requireScope('kitchen:admin'), (req, res) => {
+  res.json({ closedBy: req.apikee.tenant, message: 'Kitchen closed. Go home, robots.' })
+})
+
+app.listen(3000, () => console.log('Space Cantina open on http://localhost:3000'))
+```
+
+Start it in one terminal (with `APIKEE_SECRET` set there too):
+
+```bash
+node server.js
+```
+
+Order matters in Express: `/menu` is registered before the middleware, so it stays public.
+Everything after `app.use(apikeeMiddleware({}))` is guarded.
+
+## 3. Mint keys for the crews
+
+In a second terminal, with the same `APIKEE_SECRET`, create `mint-keys.js`:
+
+```js title="mint-keys.js"
+import { Apikee } from 'apikee'
+
+const apikee = new Apikee()   // reads APIKEE_SECRET
+
+const crewKey = await apikee.create('nova-crew', { scopes: ['orders:write'], expiresIn: '1h' })
+const captainKey = await apikee.create('captain-zee', { scopes: ['orders:write', 'kitchen:admin'], expiresIn: '1h' })
+
+console.log(`export CREW_KEY=${crewKey}`)
+console.log(`export CAPTAIN_KEY=${captainKey}`)
+```
+
+```bash
+eval "$(node mint-keys.js)"
+echo $CREW_KEY
+# apikee_….…
+```
+
+A key looks like `apikee_<payload>.<signature>`. The payload carries the **claims**: the
+tenant (`nova-crew`), its scopes and its expiry. The signature is an HMAC-SHA256 of the
+payload with your secret. Nobody stores the key: the server can check it with maths alone.
+
+## 4. Take some orders
+
+```bash
+curl localhost:3000/menu
+# 200 [{"item":"Nebula Noodles","price":12}, …]
+
+curl -X POST localhost:3000/orders -H 'content-type: application/json' -d '{"item":"Comet Cola"}'
+# 401 {"error":"MISSING_KEY","message":"Header 'x-api-key' is required"}
+
+curl -X POST localhost:3000/orders -H 'content-type: application/json' \
+  -H "x-api-key: $CREW_KEY" -d '{"item":"Comet Cola"}'
+# 201 {"crew":"nova-crew","item":"Comet Cola","status":"sent to the kitchen"}
+```
+
+Your handler never looked up who `nova-crew` is. It read `req.apikee.tenant`, a claim that
+was signed into the key. That's what makes local verification fast (about 0.1 ms) and
+why your API keeps working even if the Apikee platform is down.
+
+## 5. Guard the kitchen
+
+```bash
+curl -X POST localhost:3000/kitchen/close -H "x-api-key: $CREW_KEY"
+# 403 {"error":"INSUFFICIENT_SCOPE","message":"Key missing required scopes: kitchen:admin"}
+
+curl -X POST localhost:3000/kitchen/close -H "x-api-key: $CAPTAIN_KEY"
+# 200 {"closedBy":"captain-zee","message":"Kitchen closed. Go home, robots."}
+```
+
+Notice the two different status codes. `401` means "I don't know who you are".
+`403` means "I know exactly who you are, and the answer is no". See
+[Scopes](/docs/concepts/scopes) for naming patterns.
+
+## 6. Try to cheat (it won't work)
+
+A space pirate copies the crew key and changes one character, hoping to become someone else:
+
+```bash
+PIRATE_KEY="${CREW_KEY%?}x"
+curl -X POST localhost:3000/orders -H "x-api-key: $PIRATE_KEY" \
+  -H 'content-type: application/json' -d '{"item":"Free everything"}'
+# 401 {"error":"INVALID_SIGNATURE","message":"Key signature is invalid"}
+```
+
+(If the key already ended in `x`, use another letter.) Any edit to the payload or the
+signature breaks the HMAC, so forged scopes or tenants are rejected before your code runs.
+
+Keys also expire on their own. Mint one that lives for one second and wait:
+
+```bash
+SLOW_KEY=$(node -e "const {Apikee}=await import('apikee'); console.log(await new Apikee().create('slowpoke',{expiresIn:'1s'}))")
+sleep 2
+curl -X POST localhost:3000/orders -H "x-api-key: $SLOW_KEY" \
+  -H 'content-type: application/json' -d '{"item":"Cold soup"}'
+# 401 {"error":"EXPIRED","message":"Key has expired"}
+```
+
+## 7. Bonus quest: rotate the secret
+
+Secrets leak, and people leave. Apikee accepts a list of secrets: the first signs new
+keys, and every entry still verifies old ones. Create `rotate.js`:
+
+```js title="rotate.js"
+import { Apikee } from 'apikee'
+
+const oldSecret = process.env.APIKEE_SECRET
+const newSecret = 'b'.repeat(64)          // demo only: use openssl rand -hex 32
+
+const oldKey = await new Apikee({ secret: oldSecret }).create('nova-crew')
+
+const rotated = new Apikee({ secrets: [newSecret, oldSecret] })
+console.log('old key still works for', rotated.verify(oldKey).tenant)
+
+const newKey = await rotated.create('nova-crew')
+try {
+  new Apikee({ secret: oldSecret }).verify(newKey)
+} catch (err) {
+  console.log('a service that only knows the old secret says:', err.code)
+}
+```
+
+```bash
+node rotate.js
+# old key still works for nova-crew
+# a service that only knows the old secret says: INVALID_SIGNATURE
+```
+
+That's the zero-downtime recipe: deploy `[new, old]` everywhere, re-issue keys, then
+drop the old secret. The SDK guides cover key rings with named `kid`s for larger setups.
+
+## What you learned
+
+- A key is **signed claims**, not a database row. Tampering breaks the signature.
+- **Local mode** checks signature, scopes and expiry in your process: fast, private,
+  and unaffected by outages.
+- `401` is about identity, `403` is about permission.
+- Rotation works by verifying with several secrets while signing with the newest.
+
+Local mode has one honest limit: it can't **revoke** a key before it expires, count
+requests or show you who is calling. That's what the platform adds.
+
+<Cards>
+  <Card icon="Server" title="Run the platform" href="/docs/getting-started/self-hosting" description="Revocation, logs, rate limits and a developer portal." />
+  <Card icon="Route" title="How Apikee is built" href="/docs/architecture" description="The components, where to host them and how they scale." />
+  <Card icon="Policy" title="Security model" href="/docs/security/overview" description="What local verification guarantees, and what it doesn't." />
+</Cards>

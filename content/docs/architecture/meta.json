@@ -1,0 +1,9 @@
+{
+  "title": "Architecture",
+  "icon": "Route",
+  "pages": [
+    "index",
+    "hosting",
+    "scaling"
+  ]
+}
