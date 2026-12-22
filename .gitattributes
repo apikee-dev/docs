@@ -1,0 +1,24 @@
+# Normalise line endings; Windows scripts keep CRLF.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.jar binary
+*.keystore binary
+*.jks binary
+*.snk binary
+
+# Lockfiles: keep them out of diffs
+package-lock.json -diff linguist-generated
+pnpm-lock.yaml -diff linguist-generated
+packages.lock.json -diff linguist-generated
