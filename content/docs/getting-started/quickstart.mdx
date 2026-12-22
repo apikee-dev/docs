@@ -77,7 +77,7 @@ print(key)   # apikee_… — shown once, store it now
 import { Apikee } from 'apikee'
 
 const apikee = new Apikee()
-const key = apikee.create({ tenant: 'acme', scopes: ['read:users'], expiresIn: '90d' })
+const key = await apikee.create('acme', { scopes: ['read:users'], expiresIn: '90d' })
 console.log(key)   // apikee_… — shown once, store it now
 ```
 

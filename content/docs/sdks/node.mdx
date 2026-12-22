@@ -103,8 +103,7 @@ try {
 ## Issuing keys
 
 ```ts
-const key = apikee.create({
-  tenant: 'acme',
+const key = await apikee.create('acme', {
   scopes: ['read:users', 'write:orders'],
   expiresIn: '90d',                 // or a Date, or milliseconds
   meta: { plan: 'partner' },
