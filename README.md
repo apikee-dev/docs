@@ -3,6 +3,8 @@
 [![Documentation](https://github.com/apikee-dev/docs/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/apikee-dev/docs/actions/workflows/docs.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
+**Apikee: API key management and developer SDKs.** Open source under the [MIT licence](LICENSE), and contributions are welcome.
+
 Source of the Apikee documentation site at [apikee.com/docs](https://apikee.com/docs), built with
 Next.js and Fumadocs. GitHub Actions publishes it as a standalone Next.js image,
 `ghcr.io/apikee-dev/apikee-docs`.
@@ -111,14 +113,12 @@ repository variables `DOCS_SITE_URL` (an origin such as
 default). Both validation and Docker builds use these values.
 
 The **Documentation** workflow installs from the lockfile, lints, type-checks,
-builds, and audits SEO and local links. After validation, pushes to `main` and
-`dev` build and publish `ghcr.io/apikee-dev/apikee-docs` for `linux/amd64` and
+builds, and audits SEO and local links. After validation, pushes to `main` build and publish `ghcr.io/apikee-dev/apikee-docs` for `linux/amd64` and
 `linux/arm64`, with GitHub Actions caching, SBOM, and provenance enabled.
 Pull requests run validation without publishing. Manual runs publish only when
-the selected branch is `main` or `dev`.
+the selected branch is `main`.
 
-- `main`: `latest`, the package version, and `sha-<short-sha>`.
-- `dev`: `dev`, `<package-version>-dev.<run-number>`, and `sha-<short-sha>`.
+Tags: `latest`, the package version, and `sha-<short-sha>`.
 
 Publishing an image does not deploy a running container. Pull the published
 image on your Docker host and run it behind your domain's reverse proxy.
@@ -156,7 +156,7 @@ Do not block `_next` assets; crawlers need them to render the site.
 
 ## Contributing
 
-Pull requests go to `dev`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the writing rules and the checks to run.
+Pull requests go to `main`. See [CONTRIBUTING.md](CONTRIBUTING.md) for the writing rules and the checks to run.
 Report security issues privately, as described in the
 [security policy](https://github.com/apikee-dev/.github/blob/main/SECURITY.md).
 

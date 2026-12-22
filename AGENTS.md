@@ -64,4 +64,4 @@ docs/images/        README screenshots
 
 ## Contribution process
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Pull requests normally target `dev`.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Pull requests target `main`, the only long-lived branch.

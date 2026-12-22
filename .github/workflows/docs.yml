@@ -3,11 +3,9 @@ on:
   push:
     branches:
       - main
-      - dev
   pull_request:
     branches:
       - main
-      - dev
     types:
       - opened
       - synchronize
@@ -69,7 +67,7 @@ jobs:
   docker:
     name: GHCR Build & Push
     needs: validate
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -84,12 +82,7 @@ jobs:
           SHA="${GITHUB_SHA::7}"
           VERSION=$(node -p "require('./package.json').version.split('-')[0]")
           IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/apikee-docs"
-          if [ "$GITHUB_REF_NAME" = "dev" ]; then
-            VERSION="${VERSION}-dev.${GITHUB_RUN_NUMBER}"
-            TAGS="${IMAGE}:dev,${IMAGE}:${VERSION},${IMAGE}:sha-${SHA}"
-          else
-            TAGS="${IMAGE}:latest,${IMAGE}:${VERSION},${IMAGE}:sha-${SHA}"
-          fi
+          TAGS="${IMAGE}:latest,${IMAGE}:${VERSION},${IMAGE}:sha-${SHA}"
           echo "tags=${TAGS}" >> "$GITHUB_OUTPUT"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "build_date=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_OUTPUT"
