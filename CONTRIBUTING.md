@@ -48,6 +48,19 @@ coverage, social images and broken internal links.
   `content/docs/security/overview.mdx` in the same pull request.
 - Keep commands copy-pasteable and tested. Prefer plain words over marketing language.
 
+## AI-assisted contributions
+
+AI coding assistants are welcome. [`AGENTS.md`](AGENTS.md) holds the build and test commands,
+the source layout and the rules agents must follow (Claude Code reads it through `CLAUDE.md`;
+Codex, Copilot, Cursor and other agents read `AGENTS.md` directly).
+
+If an assistant helped with your pull request:
+
+- You are the author: read and understand every line before you open the pull request.
+- Run the checks yourself and say in the description what you verified.
+- Mention the assistant in the description, for example "AI-assisted (Claude Code)".
+- Don't paste real secrets, customer data or private code into an assistant.
+
 ## Security
 
 Report vulnerabilities privately, as described in the
