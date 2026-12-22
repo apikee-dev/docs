@@ -28,19 +28,20 @@ Good for teams, side projects and most single-company installs. One virtual mach
 (2 vCPU and 4 GB RAM is a comfortable start) runs the [Docker Compose stack](/docs/getting-started/self-hosting).
 
 ```text
-             Internet (HTTPS)
-                    │
-          ┌─────────▼─────────┐
-          │ Caddy / Traefik    │  TLS certificates, HTTP → HTTPS
-          └───┬───────────┬───┘
-              │ /         │ /api
-       ┌──────▼─────┐ ┌───▼──────────┐
-       │ dashboard  │ │ apikee server │
-       └────────────┘ └──┬────┬────┬──┘
-                ┌────────▼┐ ┌─▼────┐ ┌▼──────────────┐
-                │Postgres │ │Mongo │ │ object storage │   named volumes
-                └─────────┘ └──────┘ └───────────────┘
-                     │ nightly backup to off-site storage
+              Internet (HTTPS)
+                     │
+          ┌──────────▼──────────┐
+          │  Caddy or Traefik   │  TLS, HTTP → HTTPS
+          └────┬───────────┬────┘
+            /  │           │  /api
+      ┌────────▼───┐ ┌─────▼─────────┐
+      │ dashboard  │ │ Apikee server │
+      └────────────┘ └──┬─────┬────┬─┘
+             ┌──────────▼┐ ┌──▼───┐┌▼─────────┐
+             │ Postgres  │ │Mongo ││ S3 store │
+             └─────┬─────┘ └──────┘└──────────┘
+                   │  named volumes on the VM
+                   └─▶ nightly backup, off-site
 ```
 
 - Keep every database port off the public interface. Only the proxy listens on 80 and 443.

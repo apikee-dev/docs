@@ -18,9 +18,9 @@ Pages live in `content/docs/` as MDX. Each folder has a `meta.json` that sets th
 
 ## Branches and commits
 
-- `main` is the released site. `dev` is the integration branch.
-- Branch from `dev` with a prefix: `docs/…`, `fix/…`, `feat/…`, `chore/…`, `ci/…`.
-- Open pull requests against `dev`. Releases merge `dev` into `main`.
+- `main` is the only long-lived branch, and every merge into it publishes the site image.
+- Branch from `main` with a prefix: `docs/…`, `fix/…`, `feat/…`, `chore/…`, `ci/…`.
+- Open pull requests against `main`.
 - Write commit messages and pull request titles as
   [Conventional Commits](https://www.conventionalcommits.org/): `docs(sdks): document key rings`.
 

@@ -10,23 +10,20 @@ unless you ask it to.** Everything else follows from that.
 ## The components
 
 ```text
- Your API consumers
-        │  x-api-key: apikee_…
-        ▼
-┌──────────────────────────┐   server mode only    ┌────────────────────────────────────┐
-│ Your API                  │  validate + log ─────▶│ Apikee server (one container)       │
-│ + Apikee SDK              │◀──── accept/deny ─────│  console · REST API · validation    │
-│   Node · Python · Java ·  │                       │  developer portal · AI assistant    │
-│   .NET                    │                       └──────┬───────────┬───────────┬─────┘
-│ local check: HMAC,        │                              │           │           │
-│ scopes, expiry (~0.1 ms)  │                       ┌──────▼───┐ ┌─────▼────┐ ┌────▼──────────┐
-└──────────────────────────┘                       │PostgreSQL│ │ MongoDB  │ │ Object storage│
-                                                    │projects, │ │ request  │ │ generated     │
-  Your team                                         │clients,  │ │ logs     │ │ OpenAPI docs  │
-  ┌──────────────────────────┐   HTTPS /api         │keys      │ │          │ │ (S3 API)      │
-  │ Web dashboard · Windows · │────────────────────▶└──────────┘ └──────────┘ └───────────────┘
-  │ macOS · iOS · Android     │
-  └──────────────────────────┘
+API consumers ─x-api-key─▶ Your API + Apikee SDK
+                           local check: HMAC, scopes,
+                           expiry (~0.1 ms, no I/O)
+                                  │ server mode only
+                                  ▼
+Your team ─HTTPS /api─▶  Apikee server (1 container)
+dashboard and apps       console · REST API · checks
+                         developer portal · AI
+                                  │
+         ┌────────────────────────┼─────────────────┐
+         ▼                        ▼                 ▼
+    PostgreSQL                MongoDB         Object storage
+    projects, clients,        request logs    OpenAPI docs
+    key hashes                                (S3 API)
 ```
 
 | Component | Repository | Job | State |
@@ -52,15 +49,19 @@ checks that need shared state (revocation, client status, IP allow-list, request
 rate limits) and writes the request log.
 
 ```text
-request ─▶ SDK: format + HMAC + expiry ──fail──▶ 401 (no network call)
-                    │ pass
-                    ├──▶ your handler
-                    └──▶ server mode: register this endpoint (background, once per route)
+request
+  └─▶ SDK: format + HMAC + expiry
+        ├─ fail ─▶ 401, no network call
+        └─ pass ─▶ your handler
+                   + server mode: register the endpoint
+                     (in the background, once per route)
 
-server-side checks ─▶ POST /api/v1/client/{id}  (key row, client, IP, signature, rate limit, log)
-                         ├─ deny  ─▶ 401 / 403 / 429
-                         ├─ allow ─▶ continue
-                         └─ server unreachable ─▶ allow (failOpen, the default) or deny
+server-side check: POST /api/v1/client/{id}
+  key row · client · IP · signature · rate limit · log
+        ├─ deny  ─▶ 401 / 403 / 429
+        ├─ allow ─▶ continue
+        └─ server unreachable ─▶ allow (failOpen, default)
+                                 or deny (failOpen: false)
 ```
 
 <Callout type="warn">

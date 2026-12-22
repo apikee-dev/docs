@@ -22,15 +22,16 @@ repositories below.
 
 ## Branches and releases
 
-The server, apps and SDK repositories follow the same flow:
-
-| Branch | What lands there | What gets published |
-| --- | --- | --- |
-| `dev` | Day-to-day work; pull requests target it | Pre-releases: `X.Y.Z-dev.N` packages on npm, PyPI and NuGet (Java publishes stable releases only), `:dev` images, app pre-releases |
-| `main` | Merged from `dev` when ready | Stable releases, versioned by [release-please](https://github.com/googleapis/release-please) from [Conventional Commits](https://www.conventionalcommits.org/) |
+The apps, SDK and docs repositories each have one long-lived branch, `main`. Pull
+requests target it, and merging one publishes nothing by itself (the docs site image
+is the exception). [release-please](https://github.com/googleapis/release-please)
+keeps a release pull request open from the [Conventional Commits](https://www.conventionalcommits.org/)
+on `main`; merging that pull request tags `X.Y.Z` and publishes the stable packages,
+images and apps.
 
 Use stable versions in production and pin them: `:X.Y.Z` images and exact package
-versions. Pre-releases are for trying fixes early.
+versions. Older `-dev.N` pre-releases stay on the registries, but no new ones are
+published automatically.
 
 Packages are published from CI with registry trusted publishing (OIDC) where the
 registry supports it, so no long-lived publish tokens sit in the repositories.
@@ -40,7 +41,7 @@ Container images carry an SBOM and build provenance, and app releases ship with 
 ## Contributing
 
 1. Read the repository's `CONTRIBUTING.md`; it covers setup, tests and style.
-2. Branch from `dev` and open your pull request against `dev`.
+2. Branch from `main` and open your pull request against `main`.
 3. Use a [Conventional Commit](https://www.conventionalcommits.org/) title such as
    `fix(keys): reject keys over 8 KiB`. It decides the next version.
 4. Add or update tests when behaviour changes, and update the docs in the same pull
