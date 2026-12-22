@@ -2,6 +2,9 @@ import { createElement, type ReactElement } from 'react';
 import type { IconType } from 'react-icons';
 import {
   MdApi,
+  MdBugReport,
+  MdDesktopWindows,
+  MdDevices,
   MdAutoAwesome,
   MdBadge,
   MdBolt,
@@ -18,6 +21,9 @@ import {
   MdInsights,
   MdLock,
   MdMenuBook,
+  MdNewReleases,
+  MdPhoneIphone,
+  MdPolicy,
   MdRocketLaunch,
   MdRoute,
   MdSettings,
@@ -26,7 +32,9 @@ import {
   MdTune,
   MdVerified,
   MdVerifiedUser,
+  MdVolunteerActivism,
   MdVpnKey,
+  MdWeb,
 } from 'react-icons/md';
 import { SiDocker, SiDotnet, SiNodedotjs, SiOpenjdk, SiPython } from 'react-icons/si';
 
@@ -83,6 +91,18 @@ export const docIcons = {
   // API
   Verified: MdVerified,
   Project: MdFolderOpen,
+
+  // Apps
+  Apps: MdDevices,
+  Web: MdWeb,
+  Desktop: MdDesktopWindows,
+  Mobile: MdPhoneIphone,
+
+  // Security & community
+  Policy: MdPolicy,
+  Bug: MdBugReport,
+  Community: MdVolunteerActivism,
+  Release: MdNewReleases,
 
   // Misc
   Terminal: MdTerminal,

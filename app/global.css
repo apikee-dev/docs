@@ -66,3 +66,24 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--primary); outli
 html { scrollbar-gutter: stable; }
 html > body[data-scroll-locked] { margin-right: 0 !important; --removed-body-scroll-bar-size: 0px !important; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* Packages & downloads (components/package-links.tsx) */
+.package-directory { display: grid; gap: 14px; margin-block: 20px 28px; }
+.package-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.package-grid-single { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 720px) { .package-grid { grid-template-columns: minmax(0, 1fr); } }
+.package-card { display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+.package-card-heading { display: flex; align-items: center; justify-content: space-between; color: var(--muted-foreground); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.package-card-heading svg { color: var(--primary); }
+.package-title { display: inline-flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 600; color: var(--foreground); text-decoration: none; }
+.package-title:hover { color: var(--primary); }
+.package-card p { margin: 0; font-size: 13px; color: var(--muted-foreground); }
+.package-card code, .container-package code { font-family: var(--app-font-mono); font-size: 12.5px; padding: 6px 9px; border-radius: 8px; background: var(--muted); border: 1px solid var(--border); overflow-x: auto; white-space: nowrap; }
+.package-badges { display: flex; gap: 6px; flex-wrap: wrap; min-height: 20px; }
+.package-card-links, .container-package-links { display: flex; gap: 16px; flex-wrap: wrap; margin-top: auto; font-size: 13px; font-weight: 500; }
+.package-card-links a, .container-package-links a { display: inline-flex; align-items: center; gap: 4px; color: var(--primary); text-decoration: none; }
+.package-card-links a:hover, .container-package-links a:hover { text-decoration: underline; }
+.container-package { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 18px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+.container-package > div:first-child { display: grid; gap: 6px; min-width: 0; }
+.container-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--primary); }
+.container-package strong { font-size: 15px; }

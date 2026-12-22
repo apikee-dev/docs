@@ -1,0 +1,9 @@
+{
+  "title": "Security",
+  "icon": "Secure",
+  "pages": [
+    "overview",
+    "secret-scanning",
+    "reporting"
+  ]
+}

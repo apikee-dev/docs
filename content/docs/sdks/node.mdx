@@ -154,11 +154,15 @@ new Apikee({
   baseUrl: process.env.APIKEE_BASE_URL,
   serverKey: process.env.APIKEE_SERVER_KEY,
   projectEnv: process.env.APIKEE_PROJECT_ENV,
-  serverPublicKey: process.env.APIKEE_SERVER_PUBLIC_KEY,
 })
 ```
 
 Full table in the [SDK overview](/docs/sdks#common-options).
+
+## Secret scanning CLI
+
+The package also installs the `apikee` command, a local secret scanner for code,
+git history and build output. See [Secret scanning](/docs/security/secret-scanning).
 
 ## Links
 

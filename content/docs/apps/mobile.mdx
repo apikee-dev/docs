@@ -1,0 +1,64 @@
+---
+title: Mobile apps
+description: Install the Apikee apps for Android and iOS, and learn how they store sessions, lock and protect new keys.
+icon: Mobile
+---
+
+## Android
+
+A Jetpack Compose app for Android 8.0 and later.
+
+- **Google Play.** Releases go to Google Play when the project's Play credentials
+  are configured: pre-releases to the internal track, stable releases as production
+  drafts.
+- **Direct download.** Every [release](https://github.com/apikee-dev/platform/releases)
+  has an `.apk`. Check it against `SHA256SUMS.txt` before installing. Builds made
+  without the project's signing key are debug-signed and named `-debug.apk`: fine
+  for trying the app, not for daily use.
+
+What it does to keep your account safe:
+
+- The session token is encrypted with an AES-GCM key held in the **Android
+  Keystore**; it never leaves the device and is excluded from backups and
+  device-to-device transfer.
+- With a screen lock set up, the app locks when it reopens a saved session and after
+  five minutes in the background, and unlocks with your fingerprint, face or screen
+  lock.
+- Screenshots, screen recording and the Recents thumbnail are blocked (`FLAG_SECURE`).
+- A copied key is marked sensitive, so Android 13+ hides it from the clipboard
+  preview and keyboard suggestions, and it is cleared after 60 seconds if it is still
+  the current clip and the app is open.
+- Cleartext HTTP is allowed only for `localhost` and the emulator's `10.0.2.2`.
+
+## iOS and iPadOS
+
+A SwiftUI app for iOS and iPadOS 17 and later. iOS apps cannot be installed
+unsigned, so the app is available through **TestFlight** once a release is built
+with the project's Apple credentials. Without them, the pipeline only checks that
+it builds.
+
+- The session token is kept in the **Keychain**, on this device only, and only
+  after the device has been unlocked once since restart.
+- The app locks when it reopens a saved session and after five minutes in the
+  background, and unlocks with **Face ID**, **Touch ID** or your passcode.
+- In the app switcher, the app shows a cover instead of your data.
+- A copied key stays on this device (no Universal Clipboard) and expires after 60
+  seconds.
+
+## Signing in
+
+Same as on the desktop: enter the server address, then your email, password and,
+if enabled, authenticator code. `http://` is accepted only for local development
+servers.
+
+## Build it yourself
+
+```bash
+git clone https://github.com/apikee-dev/platform && cd platform/apps
+
+# Android (JDK 17 or later, Android SDK 37)
+cd android && ./gradlew testDebugUnitTest assembleDebug
+
+# iOS (Xcode 16 or later, XcodeGen)
+cd apple && xcodegen generate && open Apikee.xcodeproj   # scheme ApikeeiOS
+```

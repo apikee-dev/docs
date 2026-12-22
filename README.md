@@ -87,7 +87,7 @@ the fonts at build time and serves them locally with the website.
 ## SEO and build verification
 
 Every article has a unique title and description, a canonical URL, a generated
-1200?630 social image, TechArticle and breadcrumb structured data, and static
+1200×630 social image, TechArticle and breadcrumb structured data, and static
 HTML. The home page includes Organization and WebSite structured data.
 Sitemap entries come from the content loader; no invented modification dates
 are emitted. Search and Markdown endpoints are generated during the build.
@@ -101,3 +101,21 @@ The site serves `robots.txt`, `sitemap.xml`, `manifest.webmanifest`, and
 prefix, submit the full sitemap URL to search engines or configure your reverse
 proxy to serve robots.txt at `/robots.txt`.
 Do not block `_next` assets; crawlers need them to render the site.
+
+## Contributing
+
+Pull requests go to `dev`. Before you open one, run `npm run lint`, `npm run types:check`, `npm run build` and
+`npm run verify:build`.
+
+- **Document only what is built.** Every page describes behaviour that exists in the released code. Mark
+  planned or partial features as such, and link the code or issue.
+- **No real credentials.** Examples use placeholders such as `<your-api-key>` or obviously synthetic values.
+- **Security pages.** If a change affects what Apikee protects, update
+  `content/docs/security/overview.mdx` in the same pull request.
+
+Report security issues privately, as described in the
+[security policy](https://github.com/apikee-dev/.github/blob/main/SECURITY.md).
+
+## License
+
+[MIT](LICENSE)

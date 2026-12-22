@@ -1,0 +1,91 @@
+---
+title: Apikee apps
+description: Native apps for Windows, macOS, iOS and Android plus a lightweight web dashboard for managing API keys on your Apikee server.
+icon: Apps
+---
+
+The Apikee apps are small, focused clients for the everyday work: check how an
+environment is doing, issue a key, disable one, see who called what. Each one is
+built with the platform's own UI framework and talks to **your** Apikee server over
+its HTTP API. There is no Apikee cloud in between.
+
+| App | Built with | Get it |
+| --- | --- | --- |
+| [Web dashboard](/docs/apps/web-dashboard) | React + Vite, served by nginx | Container image `ghcr.io/apikee-dev/apikee-web` |
+| [Windows](/docs/apps/desktop#windows) | WinUI 3, .NET 10 | `.zip` for x64 and Arm64 |
+| [macOS](/docs/apps/desktop#macos) | SwiftUI | `.dmg` |
+| [Android](/docs/apps/mobile#android) | Kotlin, Jetpack Compose | `.apk`; Google Play when configured |
+| [iOS and iPadOS](/docs/apps/mobile#ios-and-ipados) | SwiftUI | TestFlight when configured |
+
+Downloads are attached to every [GitHub release](https://github.com/apikee-dev/platform/releases)
+of the `apikee-dev/platform` repository, with a `SHA256SUMS.txt` to check them
+against.
+
+## What every app does
+
+- Sign in with email and password, including authenticator (TOTP) codes.
+- Switch organization, project and environment.
+- **Overview**: requests in the last hour, 24 hours and 30 days, errors in the last
+  24 hours, clients and active keys.
+- **Key health**: flags keys that are unused for 90+ days, never used, never
+  expire, or expired but still listed. It reads key metadata only.
+- **Keys**: each client's keys with status, request count and last use. Create a
+  key, disable it, or delete it.
+- **Activity**: the 50 most recent validated requests.
+
+Not included yet: creating projects, clients or endpoints, team and billing
+settings, and passkey, social or SSO sign-in. Use the main Apikee console for those.
+
+<Callout type="info">
+  **Disabling is permanent.** The server has no "re-enable" for a key; issue a new
+  one instead. Disabling takes effect the next time the key is validated *through
+  the Apikee server*. Services that verify keys fully offline with a shared signing
+  secret keep accepting it until it expires. See
+  [Security model](/docs/security/overview#revocation).
+</Callout>
+
+## Security at a glance
+
+| | Web | Windows | macOS | iOS | Android |
+| --- | --- | --- | --- | --- | --- |
+| Session stored in | HttpOnly cookie | Credential Locker | Keychain (this device only) | Keychain (this device only) | Keystore-wrapped AES-GCM |
+| Locks itself | Signs out after 15 min idle | Windows Hello | Touch ID or password | Face ID, Touch ID or passcode | Biometrics or screen lock |
+| New key shown | Once, masked until you choose Show | Once | Once | Once | Once |
+| Copied key | Browser can't clear it | Kept out of history and cloud sync, cleared after 60 s | Marked concealed, cleared after 60 s | This device only, expires after 60 s | Marked sensitive, cleared after 60 s |
+| Screen capture | — | Blocked while a key is shown | Blocked while a key is shown | Hidden in the app switcher | Blocked (`FLAG_SECURE`) |
+| Plain `http://` server | n/a (same origin) | `localhost` only | `localhost` only | `localhost` only | `localhost` and the emulator host only |
+
+**App lock.** Native apps lock when they reopen a saved session and after five
+minutes in the background. Unlocking uses the operating system's own
+authentication. If a device has no screen lock or Windows Hello set up, the app
+cannot lock, and stays protected only by the OS account.
+
+Clearing the clipboard is best effort. Each app removes the key only if it is
+still the current clipboard item, and some systems allow that only while the app
+is in the foreground.
+
+Neither the apps nor the dashboard send analytics or crash reports anywhere. Keys
+are never written to disk, logs or preferences. Native apps remember the server
+URL, the last email and your selected organization, project and environment; the
+dashboard remembers only the selection.
+
+## Server requirements
+
+The apps need an Apikee server recent enough to include:
+
+- the `bearer()` sign-in plugin, which native apps use instead of cookies;
+- the key routes `POST /api/v1/client/{id}/keys`, `POST /api/v1/keys/{id}/revoke`
+  and `DELETE /api/v1/keys/{id}`;
+- `AUTH_TRUSTED_ORIGINS` set to the dashboard's address, if you serve the
+  [web dashboard](/docs/apps/web-dashboard) on its own origin.
+
+The exact HTTP calls are listed in
+[`docs/API.md`](https://github.com/apikee-dev/platform/blob/dev/docs/API.md).
+
+## Using a key from your service
+
+Keys issued in the apps are validated by your Apikee server. In the dashboard,
+**Keys → Integrate** shows, for each client, the SDK server-mode settings and the
+validation request with the client ID and environment filled in. It only ever
+shows identifiers and placeholders, never a key. The request is documented in
+[Validating a key](/docs/api/validate).

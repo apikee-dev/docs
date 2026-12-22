@@ -70,13 +70,30 @@ in the platform repository.
 
 ## Choosing an image
 
+The same image is published to two registries. `docker-compose.yml` defaults to
+Docker Hub; GitHub Container Registry works identically.
+
 ```bash
-APIKEE_IMAGE=ghcr.io/apikee-dev/platform:latest   # stable releases (default)
-APIKEE_IMAGE=ghcr.io/apikee-dev/platform:dev      # latest pre-release build
-APIKEE_IMAGE=ghcr.io/apikee-dev/platform:1.2.3    # pinned
+APIKEE_IMAGE=usmhic/apikee:latest                 # stable releases (default)
+APIKEE_IMAGE=ghcr.io/apikee-dev/apikee:latest     # same, from GHCR
+APIKEE_IMAGE=ghcr.io/apikee-dev/apikee:dev        # latest pre-release build
+APIKEE_IMAGE=ghcr.io/apikee-dev/apikee:1.2.3      # pinned
 ```
 
-Pin a version for production so a redeploy never silently upgrades you.
+| Tag | Updated by |
+| --- | --- |
+| `:latest`, `:X.Y.Z`, `:X.Y`, `:X` | Stable releases only |
+| `:dev`, `:X.Y.Z-dev.N` | Every push to the `dev` branch |
+| `:sha-<commit>` | One exact `dev` build |
+
+Images are multi-arch (`linux/amd64`, `linux/arm64`) with an SBOM and build
+provenance. Pin a version for production so a redeploy never silently upgrades you.
+
+## Add the web dashboard
+
+The optional [web dashboard](/docs/apps/web-dashboard) is a separate container
+(`ghcr.io/apikee-dev/apikee-web`) that proxies `/api` to the server. Add its public
+address to the server's `AUTH_TRUSTED_ORIGINS`.
 
 ## Upgrading
 
@@ -101,6 +118,13 @@ docker compose up -d
   one first, re-issue keys, then drop the old.
 - **Size the connection pool.** Keep `DATABASE_POOL_MAX` × replicas below
   Postgres's `max_connections`.
+- **Finish first-run setup right away.** The first signed-in user to complete it
+  becomes the instance admin; don't leave a fresh instance exposed.
+- **Protect the database.** System settings (SMTP, OAuth, AI provider credentials)
+  are stored unencrypted in PostgreSQL. Restrict access and encrypt disks and
+  backups.
+- **Read the [security model](/docs/security/overview)**, especially the known
+  limitations.
 
 ## Next
 

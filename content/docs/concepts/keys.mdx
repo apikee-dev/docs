@@ -92,19 +92,54 @@ be widened after issuance would make the signed claims meaningless.
 | Expiry window | At least 1 minute out, at most 5 years |
 | IP rules per client | 100 |
 
+## Signing secrets
+
+Every key the platform issues is signed with the deployment's `APIKEE_SECRET`.
+Keys are **not bound to a workspace or project**: any service holding that secret
+can verify, and mint, keys for every workspace on the deployment. Give it only to
+services you would trust with all of them.
+
+Keys are encoded canonically: a key whose base62 segments were re-spelled (for
+example with a leading `0`) is rejected, so one key always has one hash. Keys
+longer than 8 KiB are rejected without being decoded.
+
 ## Rotating the signing secret
 
-The SDKs accept an **array** of secrets. Verification tries each, so you can rotate
-without downtime:
+Use a **key ring**: named secrets (`kid:secret`, at least 32 bytes each), active one
+first. New keys carry the signing key's `kid` inside the signed payload and are only
+checked against that secret; keys issued before rings existed (no `kid`) are tried
+against every secret while `acceptLegacyKeys` is on (the default).
 
-1. Add the new secret first in the list, keep the old one after it.
-2. Deploy. New keys sign with the new secret; old keys still verify.
-3. Re-issue outstanding keys.
-4. Remove the old secret.
+```bash
+APIKEE_SIGNING_KEYS="2027-01:<new secret>,2026-06:<old secret>"
+```
+
+1. Add the new key **last** on every verifier and deploy.
+2. Move it **first** on the services that issue keys. New keys now carry `kid=2027-01`.
+3. Once every key signed with the old secret has expired or been re-issued, remove it.
+
+`APIKEE_SECRET` can stay set next to `APIKEE_SIGNING_KEYS`; it is then used to verify
+legacy keys only. The plain array form still works and does not stamp a `kid`:
 
 ```ts
 new Apikee({ secrets: [process.env.APIKEE_SECRET_NEW!, process.env.APIKEE_SECRET_OLD!] })
 ```
+
+Every SDK reads `APIKEE_SIGNING_KEYS` when no secrets are configured in code. In code:
+Node `signingKeys`, Python `signing_keys`, Java `apikee.signing-keys` or
+`ApikeeKeyEngine.builder().signingKey(...)`, .NET `SigningKeys`; each also has an
+accept-legacy-keys and a require-environment option. See the SDK READMEs for details.
+
+### Verification errors
+
+| Code | Meaning |
+| --- | --- |
+| `INVALID_PREFIX` / `INVALID_FORMAT` | Not an Apikee key, or longer than 8 KiB |
+| `DECODE_ERROR` | Invalid or non-canonical base62, or unreadable payload |
+| `INVALID_SIGNATURE` | Wrong secret, unknown or retired `kid`, or tampered key |
+| `INVALID_CLAIMS` | Signed payload has malformed claims |
+| `EXPIRED` / `NOT_YET_VALID` | Outside the key's validity window |
+| `ENVIRONMENT_MISMATCH` | Issued for another environment (`requireEnvironment`) |
 
 ## Request signing
 

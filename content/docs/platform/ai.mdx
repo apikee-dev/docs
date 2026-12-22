@@ -47,8 +47,10 @@ Then in **Admin → Settings → AI**:
 
 ## Connecting a hosted provider
 
-Same panel, three fields: provider, API key, model. The key is stored encrypted and
-never returned to the browser — the form shows a mask once it is set.
+Same panel, three fields: provider, API key, model. The key is never returned to
+the browser — the form shows a mask once it is set. It is stored unencrypted in the
+server's database, so restrict who can read the database and its backups (see
+[known limitations](/docs/security/overview#known-limitations)).
 
 Or configure it before first boot:
 

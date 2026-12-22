@@ -15,6 +15,10 @@ share a signing secret.
   <Card icon="Dotnet" title=".NET" href="/docs/sdks/dotnet" description="ASP.NET Core" />
 </Cards>
 
+## Packages
+
+<PackageLinks />
+
 ## Two modes
 
 **Local mode** — a signing secret and nothing else. Keys are self-contained, so
@@ -62,10 +66,10 @@ other three are shared.
 | `autoCreateClients` | `true` | Create a client record on first sight. |
 | `timeout` | `3000`ms | Platform request timeout. |
 | `privateKey` | — | PEM key for [request signing](/docs/concepts/keys#request-signing). |
-| `serverPublicKey` | — | Enables payload encryption to the platform. |
+| `serverPublicKey` | — | **Do not use.** Meant to encrypt payloads to the platform, but the platform does not decrypt them. Use HTTPS instead. See [known limitations](/docs/security/overview#known-limitations). |
 
 <Callout type="info">
-  `failOpen: true` means an unreachable platform degrades you to local-mode
+  `failOpen: true` (the default) means an unreachable platform degrades you to local-mode
   guarantees — valid signatures still pass, but revocation and rate limits are not
   checked. Set it to `false` if you would rather reject than under-enforce.
 </Callout>

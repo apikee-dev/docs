@@ -1,0 +1,10 @@
+{
+  "title": "Apps",
+  "icon": "Apps",
+  "pages": [
+    "index",
+    "web-dashboard",
+    "desktop",
+    "mobile"
+  ]
+}

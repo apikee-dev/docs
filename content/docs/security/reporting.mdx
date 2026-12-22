@@ -1,0 +1,54 @@
+---
+title: Report a vulnerability
+description: How to report a security issue in Apikee privately, what to include, and what happens next.
+icon: Bug
+---
+
+Please **do not** open a public issue, discussion or pull request for a security
+problem.
+
+## How to report
+
+Use GitHub's private reporting on the affected repository: **Security → Report a
+vulnerability**.
+
+| Component | Repository |
+| --- | --- |
+| Server, console and REST API | [apikee-dev/apikee](https://github.com/apikee-dev/apikee/security/advisories/new) |
+| Apps and web dashboard | [apikee-dev/platform](https://github.com/apikee-dev/platform/security/advisories/new) |
+| Node.js SDK and `apikee scan` | [apikee-dev/node](https://github.com/apikee-dev/node/security/advisories/new) |
+| Python SDK | [apikee-dev/python](https://github.com/apikee-dev/python/security/advisories/new) |
+| Java SDK | [apikee-dev/java](https://github.com/apikee-dev/java/security/advisories/new) |
+| .NET SDK | [apikee-dev/dotnet](https://github.com/apikee-dev/dotnet/security/advisories/new) |
+| This documentation | [apikee-dev/docs](https://github.com/apikee-dev/docs/security/advisories/new) |
+
+If you are unsure which repository, pick the closest one; it can be moved.
+
+If the **Report a vulnerability** button is missing, open a public issue titled
+"Security contact request", with no details, and a maintainer will reach out to
+take the report privately.
+
+## What to include
+
+- The affected component and version, image tag or commit.
+- What an attacker can do, and what they need first, such as an account, a role or
+  network position.
+- Steps to reproduce, ideally against a local instance.
+
+**Never include real credentials.** Use synthetic keys and test accounts, and
+redact tokens, cookies and keys from logs and screenshots.
+
+## What happens next
+
+The maintainers acknowledge reports, confirm or rule them out, and fix confirmed
+issues on a private branch. They then publish a release and a GitHub security
+advisory crediting you, unless you prefer otherwise. Please give them a reasonable
+time to release a fix before you disclose publicly.
+
+## Scope
+
+In scope: the code in the repositories above. Out of scope: findings that need an
+already-compromised server or device, missing best-practice headers with no
+demonstrable impact, and denial of service by sheer volume. The
+[known limitations](/docs/security/overview#known-limitations) are already tracked;
+reports that show a worse impact than described there are welcome.
