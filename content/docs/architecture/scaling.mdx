@@ -1,0 +1,83 @@
+---
+title: Scaling Apikee
+description: What grows first as traffic grows, how to scale each part of Apikee, and which extra services such as Redis, a message queue or a connection pooler are worth adding.
+icon: Analytics
+---
+
+Local verification is pure CPU inside your API, so it scales with your API for free. What
+needs attention is the platform: the server, PostgreSQL and the request-log database.
+
+## What grows first
+
+| Load | Grows with | First limit you'll hit | What to do |
+| --- | --- | --- | --- |
+| Local key checks | Your API's traffic | None (about 0.1 ms of CPU per check) | Nothing |
+| Endpoint registration | New routes, once each | None | Nothing |
+| Server-side validation | Requests you send for server checks | PostgreSQL connections, log writes | Replicas, pooler, log indexes |
+| Request logs | Every server-checked request | MongoDB disk and write throughput | Retention, indexes, replica set |
+| Console and REST API | People and automation | Rarely a problem | More replicas |
+
+## Server replicas
+
+The server is stateless, so add replicas behind a load balancer. Scale on CPU and on the
+latency of the validation endpoint. Keep each replica's pool small: replicas × `DATABASE_POOL_MAX`
+must stay below PostgreSQL's `max_connections`.
+
+## PostgreSQL connections
+
+Many replicas with small pools still add up. A connection pooler such as PgBouncer, or your
+provider's built-in pooler, lets hundreds of app connections share a few database ones.
+
+- Transaction pooling saves the most connections, but session features don't survive it.
+  Migrations use a PostgreSQL advisory lock, so point the server at the database directly
+  (or through session pooling) when it starts and migrates, and test the rest under
+  transaction pooling before relying on it.
+- Add a read replica only when the console's reports, not validation, become the heavy part.
+
+## Request logs
+
+Every server-side check writes a log entry, and [rate limits](/docs/platform/analytics#rate-limit-accounting)
+are counted from those entries across hour, day, week and month windows.
+
+- Set a retention period, for example with a TTL index on the log timestamp. Keep at least
+  a month if you rely on monthly rate limits.
+- Make sure the collection is indexed by client and time, since rate-limit counting and the
+  dashboards filter on both.
+- Move to a MongoDB replica set before log writes become a bottleneck, not after.
+
+## Extra services: worth it or not
+
+These are not part of Apikee today. Each is a recommendation for operators, or a candidate
+for the roadmap, with the reason it would earn its place.
+
+| Service | Adds value when | Verdict |
+| --- | --- | --- |
+| Reverse proxy with automatic TLS (Caddy, Traefik) | Always | **Use now.** No code change. |
+| Connection pooler (PgBouncer) | Replicas × pool approaches `max_connections` | **Use when needed.** No code change; see the caveats above. |
+| CDN | You serve the dashboard or docs to many people | **Use now** for static assets. |
+| Metrics and tracing (OpenTelemetry, Prometheus, Grafana) | You run more than one replica | **Recommended.** Start with container and database metrics; app-level metrics are a roadmap item. |
+| Redis (or Valkey) | Server-side checks run on every request | **Roadmap.** A shared cache of recent validation results (a few seconds) and atomic rate-limit counters would take most reads off PostgreSQL and MongoDB. Needs server changes. |
+| Message queue (RabbitMQ, NATS, Redis Streams) | Log writes slow down validation | **Not yet.** Buffering log writes would hide MongoDB latency, but rate limits counted from logs would lag behind. Batching writes in the server is the simpler first step. |
+| Kafka | Very large multi-team event pipelines | **No.** Far more to operate than Apikee needs. |
+| Kubernetes | You already run it | **Optional.** The Compose stack or a container platform is simpler until then. |
+
+## Roadmap for scale
+
+Work that would make server mode scale further, in order of value. None of it is built yet.
+
+1. **Validation in the middlewares.** Call the validation endpoint from the built-in
+   middlewares (today your code calls it), with a short local cache so repeated requests
+   with the same key don't each make a network call.
+2. **Shared counters for rate limits.** Keep the four windows in Redis instead of counting
+   log entries, so rate-limit checks stay constant-time at any log volume.
+3. **Batched log writes**, then a queue only if batching isn't enough.
+4. **A metrics endpoint** on the server for request rates, latency and pool usage.
+
+## Capacity checklist
+
+- [ ] `DATABASE_POOL_MAX` × replicas is below `max_connections`, with headroom for migrations.
+- [ ] PostgreSQL has point-in-time recovery and a tested restore.
+- [ ] Request logs have a retention period and indexes on client and time.
+- [ ] Image versions are pinned.
+- [ ] Object storage is a maintained S3-compatible service.
+- [ ] Alerts exist for validation latency, error rate, database connections and disk.
