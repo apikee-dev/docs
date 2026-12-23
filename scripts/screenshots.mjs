@@ -1,6 +1,6 @@
 // Captures the README screenshots of the documentation site.
 //
-//   npm run build   # then serve .next/standalone as in .github/workflows/screenshots.yml (port 3000)
+//   npm run build && npm start   # serves out/ on port 3000
 //   (cd /tmp/pw && npm i playwright@1 && npx playwright install chromium)
 //   PLAYWRIGHT_DIR=/tmp/pw/node_modules node scripts/screenshots.mjs   # writes docs/images/*.png
 //

@@ -5,7 +5,8 @@ This file orients AI coding agents (and humans) working in this repository.
 ## What this project is
 
 The Apikee documentation site ([apikee.com/docs](https://apikee.com/docs)): Next.js with
-Fumadocs, MDX content, shipped as a standalone Docker image (`ghcr.io/apikee-dev/apikee-docs`).
+Fumadocs, MDX content, built as a fully static site (`out/`) that deploys to GitHub Pages and
+ships as an nginx Docker image (`ghcr.io/apikee-dev/apikee-docs`).
 It documents the server, the four SDKs, the apps and the architecture.
 
 ## Build, test, lint
@@ -17,8 +18,9 @@ npm ci
 npm run dev            # http://localhost:3000
 npm run lint
 npm run types:check
-npm run build          # needs internet: badge image sizes are fetched from img.shields.io
-npm run verify:build   # titles, descriptions, canonical URLs, sitemap, internal links and anchors
+npm run build          # static export to out/; needs internet: badge sizes come from img.shields.io
+npm run verify:build   # checks out/: titles, descriptions, canonical URLs, sitemap, links, anchors
+npm start              # serves out/ like GitHub Pages (scripts/serve.mjs)
 ```
 
 ## Source layout
@@ -31,7 +33,9 @@ app/                Routes: landing page, docs layout, search, OG images, sitema
 components/mdx.tsx  MDX components available in pages (Callout, Cards/Card, Tabs via code blocks, PackageLinks)
 lib/icons.tsx       Icon names usable as `icon:` in front matter and in <Card icon="…">
 lib/seo.ts          Metadata and structured data
-scripts/verify-build.mjs  Post-build SEO and link checks
+scripts/verify-build.mjs  Post-build SEO and link checks on out/
+scripts/serve.mjs         Static preview server for out/ (npm start)
+docker/nginx.conf         nginx config for the Docker image
 scripts/screenshots.mjs   README screenshots (run by the Screenshots workflow)
 docs/images/        README screenshots
 ```
@@ -50,6 +54,11 @@ docs/images/        README screenshots
 - **No real credentials.** Use placeholders such as `<your-api-key>` or `apikee_…`.
 - **Security pages.** If a change affects what Apikee protects, update
   `content/docs/security/overview.mdx` in the same pull request.
+- **Keep it static.** The site is built with `output: 'export'`: route handlers need
+  `dynamic = 'force-static'`, dynamic routes need `generateStaticParams`, and nothing may
+  need a server at request time (cookies, headers, middleware, rewrites, server actions).
+  Prefix raw asset and fetch URLs with `withBasePath` from `lib/shared.ts`; the site can be
+  served below a path, as on GitHub Pages.
 - Plain words, short sentences, no marketing language. Diagrams are plain-text code
   blocks (` ```text `) so they render everywhere.
 

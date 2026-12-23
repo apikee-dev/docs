@@ -39,8 +39,7 @@ jobs:
           npx --prefix /tmp/pw playwright install --with-deps chromium
       - name: Start the site
         run: |
-          cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/
-          (cd .next/standalone && PORT=3000 node server.js > /tmp/next.log 2>&1 &)
+          (PORT=3000 node scripts/serve.mjs > /tmp/serve.log 2>&1 &)
           npx --yes wait-on@8 -t 60000 http://localhost:3000
       - name: Capture
         run: PLAYWRIGHT_DIR=/tmp/pw/node_modules node scripts/screenshots.mjs

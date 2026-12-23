@@ -18,7 +18,8 @@ Pages live in `content/docs/` as MDX. Each folder has a `meta.json` that sets th
 
 ## Branches and commits
 
-- `main` is the only long-lived branch, and every merge into it publishes the site image.
+- `main` is the only long-lived branch. Every merge into it deploys the site to GitHub Pages
+  and publishes the Docker image.
 - Branch from `main` with a prefix: `docs/…`, `fix/…`, `feat/…`, `chore/…`, `ci/…`.
 - Open pull requests against `main`.
 - Write commit messages and pull request titles as
@@ -34,6 +35,9 @@ npm run types:check
 npm run build
 npm run verify:build
 ```
+
+To see the production build as it will be served, run `npm start` (it serves `out/` on
+http://localhost:3000).
 
 `verify:build` checks every page for a unique title and description, canonical URLs, sitemap
 coverage, social images and broken internal links.

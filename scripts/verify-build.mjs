@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
 
-const root = resolve('.next/server/app');
+// Audits the static export that `npm run build` writes to out/.
+const root = resolve('out');
 const origin = (process.env.NEXT_PUBLIC_SITE_ORIGIN ?? 'https://docs.apikee.dev').replace(/\/$/, '');
 const basePath = (process.env.NEXT_PUBLIC_BASE_PATH ?? '').replace(/\/$/, '');
 const site = origin + basePath;
@@ -12,22 +13,21 @@ const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((entry) 
 const attrs = (tag) => Object.fromEntries([...tag.matchAll(/([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map((m) => [m[1], decode(m[2] ?? m[3])]));
 const errors = [];
 const check = (test, message) => { if (!test) errors.push(message); };
-assert.ok(existsSync(resolve('.next/standalone/server.js')), 'Run npm run build before auditing the standalone build.');
-const sitemap = [...read(join(root, 'sitemap.xml.body')).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => decode(m[1]));
+assert.ok(existsSync(join(root, 'index.html')), 'Run npm run build before auditing the static export.');
+const sitemap = [...read(join(root, 'sitemap.xml')).matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => decode(m[1]));
 const titles = new Set();
 const descriptions = new Set();
 const canonicalUrls = new Set();
-const htmlFiles = walk(root).filter((file) => file.endsWith('.html') && !['_global-error.html', '_not-found.html'].includes(relative(root, file)));
+const notFoundPages = /^(404|_not-found|_global-error)(\.html|\/)/;
+const htmlFiles = walk(root).filter((file) => file.endsWith('.html') && !notFoundPages.test(relative(root, file).replaceAll('\\', '/')));
 const builtFile = (url) => {
   if (url.origin !== origin) return undefined;
   if (basePath && url.pathname !== basePath && !url.pathname.startsWith(basePath + '/')) return undefined;
-  const local = decodeURIComponent(url.pathname.slice(basePath.length)).replace(/\/$/, '') || '/index';
+  const local = decodeURIComponent(url.pathname.slice(basePath.length)).replace(/\/$/, '');
   const target = resolve(root, '.' + local);
   if (target !== root && !target.startsWith(root + sep)) return undefined;
-  const candidates = [target + '.html', target + '.body'];
-  const publicFile = resolve('public', '.' + local);
-  if (publicFile.startsWith(resolve('public') + sep)) candidates.push(publicFile);
-  if (local.startsWith('/_next/static/')) candidates.push(resolve('.next/static', local.slice('/_next/static/'.length)));
+  // A static host serves /path/ from path/index.html and /file.ext from file.ext.
+  const candidates = [join(target, 'index.html'), target];
   return candidates.find((file) => existsSync(file) && statSync(file).isFile());
 };
 
@@ -38,7 +38,7 @@ for (const file of htmlFiles) {
   const tags = [...clean.matchAll(/<(meta|link)\b[^>]*>/g)].map((m) => attrs(m[0]));
   const meta = (key) => tags.filter((a) => a.name === key || a.property === key).map((a) => a.content);
   if (meta('robots').some((value) => value.includes('noindex'))) continue;
-  const expected = site + '/' + (name === 'index.html' ? '' : name.replace(/\.html$/, '') + '/');
+  const expected = site + '/' + name.replace(/(^|\/)index\.html$/, '$1');
   const title = decode(html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '');
   check(title.length > 0 && !titles.has(title), name + ': missing or duplicate title');
   titles.add(title);
@@ -75,7 +75,7 @@ for (const file of htmlFiles) {
       const data = JSON.parse(json);
       const graph = data['@graph'] ?? [data];
       check(data['@context'] === 'https://schema.org', name + ': invalid schema context');
-      if (name === 'docs.html' || name.startsWith('docs/')) {
+      if (name.startsWith('docs/')) {
         check(graph.some((item) => item['@type'] === 'TechArticle' && item.url === expected), name + ': invalid article data');
         check(graph.some((item) => item['@type'] === 'BreadcrumbList'), name + ': missing breadcrumbs');
       }
@@ -98,9 +98,10 @@ for (const file of htmlFiles) {
 }
 check(sitemap.length === canonicalUrls.size && new Set(sitemap).size === sitemap.length, 'Sitemap must contain each indexable HTML page exactly once.');
 check(sitemap.every((url) => canonicalUrls.has(url)), 'Sitemap includes a noncanonical or nonexistent page.');
-check(read(join(root, 'robots.txt.body')).includes('Sitemap: ' + site + '/sitemap.xml'), 'robots.txt has the wrong sitemap URL.');
-check(existsSync(join(root, 'api/search.body')), 'Missing static search index');
-check(existsSync(join(root, '_not-found.html')), 'Missing 404 page');
+check(read(join(root, 'robots.txt')).includes('Sitemap: ' + site + '/sitemap.xml'), 'robots.txt has the wrong sitemap URL.');
+check(existsSync(join(root, 'api/search')), 'Missing static search index');
+check(existsSync(join(root, '404.html')), 'Missing 404.html, which GitHub Pages serves for unknown paths');
+check(existsSync(join(root, '.nojekyll')), 'Missing .nojekyll; without it a branch-based Pages deploy drops the _next/ folder');
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exitCode = 1;

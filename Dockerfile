@@ -1,10 +1,11 @@
 # syntax=docker/dockerfile:1
-# Apikee documentation site: Next.js standalone server.
+# Apikee documentation site: the static export (out/) served by unprivileged nginx.
+# It is the same set of files that GitHub Pages serves.
 #
 #   docker build -t apikee-docs .
 #   docker run --rm -p 3000:3000 apikee-docs
 #
-# Stages: deps (npm ci, cached) -> builder (next build + checks) -> runner (non-root, standalone output only).
+# Stages: deps (npm ci, cached) -> builder (next build + checks) -> runner (nginx, non-root, static files only).
 
 ARG NODE_VERSION=24
 
@@ -31,7 +32,7 @@ COPY . .
 RUN --mount=type=cache,target=/app/.next/cache \
     npm run build && npm run verify:build
 
-FROM node:${NODE_VERSION}-alpine AS runner
+FROM nginxinc/nginx-unprivileged:stable-alpine AS runner
 ARG BUILD_VERSION=dev
 ARG BUILD_DATE=unknown
 ARG VCS_REF=unknown
@@ -45,21 +46,13 @@ LABEL org.opencontainers.image.title="Apikee documentation" \
       org.opencontainers.image.url="https://apikee.com/docs" \
       org.opencontainers.image.licenses="MIT"
 
-WORKDIR /app
-ENV NODE_ENV=production \
-    NEXT_TELEMETRY_DISABLED=1 \
-    PORT=3000 \
-    HOSTNAME=0.0.0.0 \
-    HEALTHCHECK_PATH=${NEXT_PUBLIC_BASE_PATH}/
+ENV HEALTHCHECK_PATH=${NEXT_PUBLIC_BASE_PATH}/
+COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+# Pages are placed under the base path so URLs match the build. 404.html also goes to the
+# root, where nginx's error_page looks for it.
+COPY --from=builder /app/out /usr/share/nginx/html${NEXT_PUBLIC_BASE_PATH}
+COPY --from=builder /app/out/404.html /usr/share/nginx/html/404.html
 
-RUN addgroup --system --gid 1001 nodejs && \
-    adduser --system --uid 1001 nextjs
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-COPY --from=builder --chown=nextjs:nodejs /app/public ./public
-
-USER nextjs
 EXPOSE 3000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:'+process.env.PORT+process.env.HEALTHCHECK_PATH).then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
-CMD ["node", "server.js"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+  CMD wget -q --spider "http://127.0.0.1:3000${HEALTHCHECK_PATH}" || exit 1
