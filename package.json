@@ -5,7 +5,7 @@
   "scripts": {
     "build": "next build",
     "dev": "next dev",
-    "start": "next start",
+    "start": "node --env-file-if-exists=.env scripts/serve.mjs",
     "types:check": "next typegen && tsc --noEmit",
     "lint": "eslint",
     "verify:build": "node scripts/verify-build.mjs"

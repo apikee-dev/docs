@@ -3,11 +3,9 @@ on:
   push:
     branches:
       - main
-      - dev
   pull_request:
     branches:
       - main
-      - dev
     types:
       - opened
       - synchronize
@@ -41,10 +39,85 @@ jobs:
       - run: npm run types:check
       - run: npm run build
       - run: npm run verify:build
+  pages-build:
+    name: GitHub Pages build
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      # Reads the Pages site's URL: https://<owner>.github.io/<repo> by default, or the custom
+      # domain set in Settings -> Pages. Fails until Pages is enabled with "GitHub Actions" as source.
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - run: npm ci
+      - name: Build the static site
+        env:
+          NEXT_PUBLIC_SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          echo "Building for ${NEXT_PUBLIC_SITE_ORIGIN}${NEXT_PUBLIC_BASE_PATH}/"
+          npm run build
+          npm run verify:build
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: out
+  pages-deploy:
+    name: GitHub Pages deploy
+    needs: pages-build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # One deployment at a time; a newer push waits rather than cancelling one in flight.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+  docker-build:
+    name: Docker image (build only)
+    needs: validate
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      # Catches Dockerfile breakage before merge. Single platform and no push keep it fast;
+      # it reuses the layer cache written by the publish job.
+      - name: Build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: false
+          platforms: linux/amd64
+          tags: ghcr.io/${{ github.repository_owner }}/apikee-docs:pr-${{ github.event.pull_request.number }}
+          build-args: |
+            BUILD_VERSION=pr-${{ github.event.pull_request.number }}
+            VCS_REF=${{ github.sha }}
+            NEXT_PUBLIC_SITE_ORIGIN=${{ vars.DOCS_SITE_URL || 'https://docs.apikee.dev' }}
+            NEXT_PUBLIC_BASE_PATH=${{ vars.DOCS_BASE_PATH || '' }}
+          cache-from: type=gha,scope=apikee-docs
   docker:
     name: GHCR Build & Push
     needs: validate
-    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -59,12 +132,7 @@ jobs:
           SHA="${GITHUB_SHA::7}"
           VERSION=$(node -p "require('./package.json').version.split('-')[0]")
           IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/apikee-docs"
-          if [ "$GITHUB_REF_NAME" = "dev" ]; then
-            VERSION="${VERSION}-dev.${GITHUB_RUN_NUMBER}"
-            TAGS="${IMAGE}:dev,${IMAGE}:${VERSION},${IMAGE}:sha-${SHA}"
-          else
-            TAGS="${IMAGE}:latest,${IMAGE}:${VERSION},${IMAGE}:sha-${SHA}"
-          fi
+          TAGS="${IMAGE}:latest,${IMAGE}:${VERSION},${IMAGE}:sha-${SHA}"
           echo "tags=${TAGS}" >> "$GITHUB_OUTPUT"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "build_date=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_OUTPUT"
@@ -89,7 +157,7 @@ jobs:
             VCS_REF=${{ github.sha }}
             NEXT_PUBLIC_SITE_ORIGIN=${{ vars.DOCS_SITE_URL || 'https://docs.apikee.dev' }}
             NEXT_PUBLIC_BASE_PATH=${{ vars.DOCS_BASE_PATH || '' }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=apikee-docs
+          cache-to: type=gha,mode=max,scope=apikee-docs
           sbom: true
           provenance: true

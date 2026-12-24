@@ -1,0 +1,14 @@
+name: New page or guide
+description: Suggest documentation that would help you
+labels: [enhancement, documentation]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What page or example would help?

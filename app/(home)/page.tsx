@@ -20,7 +20,9 @@ const reference = [
   { title: 'Security model', text: 'What Apikee protects, what it does not, and the open audit items.', href: '/docs/security/overview', icon: ShieldCheck, label: 'SECURITY' },
 ];
 const more = [
+  { title: 'Tutorial: the Space Cantina', href: '/docs/learn/space-cantina' },
   { title: 'Runnable examples', href: '/docs/examples' },
+  { title: 'Architecture & hosting', href: '/docs/architecture' },
   { title: 'Web, desktop and mobile apps', href: '/docs/apps' },
   { title: 'Secret scanning', href: '/docs/security/secret-scanning' },
   { title: 'Developer portal', href: '/docs/platform/developer-portal' },
@@ -73,7 +75,7 @@ export default function HomePage() {
           <div className="sdk-grid">{sdks.map(({ name, icon: Icon, frameworks, command, slug }) => <Link className="sdk-card" href={`/docs/sdks/${slug}`} key={slug}><Icon size={30} aria-hidden="true" /><h3>{name}<ArrowUpRight size={16} aria-hidden="true" /></h3><p>{frameworks}</p><code>{command}</code></Link>)}</div>
         </section>
         <section className="platform-section" aria-labelledby="more-title">
-          <div><p className="eyebrow">MORE GUIDES</p><h2 id="more-title">Everything else</h2><p>Runnable examples, apps, secret scanning, the developer portal, analytics, team management and how to contribute.</p></div>
+          <div><p className="eyebrow">MORE GUIDES</p><h2 id="more-title">Everything else</h2><p>A tutorial, runnable examples, architecture, apps, secret scanning, the developer portal, analytics, team management and how to contribute.</p></div>
           <nav aria-label="More guides">{more.map(({ title, href }) => <Link href={href} key={href}>{title} <ArrowRight size={16} aria-hidden="true" /></Link>)}</nav>
         </section>
       </main>

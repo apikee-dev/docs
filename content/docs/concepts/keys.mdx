@@ -33,7 +33,7 @@ key = apikee.create("acme", scopes=["read:users"], expires_in="90d")
 ```
 
 ```ts tab="Node.js"
-const key = apikee.create({ tenant: 'acme', scopes: ['read:users'], expiresIn: '90d' })
+const key = await apikee.create('acme', { scopes: ['read:users'], expiresIn: '90d' })
 ```
 
 `expiresIn` accepts a duration string (`"90d"`, `"24h"`, `"3600s"`), a timestamp, or

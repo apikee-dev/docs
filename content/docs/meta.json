@@ -2,11 +2,13 @@
   "pages": [
     "index",
     "getting-started",
+    "learn",
     "concepts",
     "sdks",
     "examples",
     "platform",
     "apps",
+    "architecture",
     "security",
     "administration",
     "api",

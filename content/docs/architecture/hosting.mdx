@@ -1,0 +1,94 @@
+---
+title: Where to host each part of Apikee
+description: A hosting plan for every Apikee component, from a single virtual machine to a highly available setup, with what to run where and why.
+icon: Server
+---
+
+Apikee has few moving parts, so most teams should start small and grow only the piece
+that needs it. Your API and its SDK always run wherever your API already runs; this page
+is about the platform around it.
+
+## The map
+
+| Component | Start: one VM | Grow: managed data | Large: highly available |
+| --- | --- | --- | --- |
+| Reverse proxy and TLS | Caddy or Traefik on the VM | Your cloud's load balancer | Load balancer in each region, WAF in front |
+| Apikee server | 1 container | 2+ containers on a container platform | Autoscaled replicas across zones |
+| Web dashboard | Container next to the server, same origin | Same, or behind the load balancer on its own origin | Same, static assets cached by a CDN |
+| PostgreSQL | Container with a named volume | Managed PostgreSQL with point-in-time recovery | Managed, multi-zone, plus a connection pooler |
+| MongoDB | Container with a named volume | Managed MongoDB | Managed replica set; time-based retention |
+| Object storage | S3-compatible container | Managed S3-compatible storage | Same |
+| Docs site | Container, or skip it and use apikee.com/docs | Any container host | Behind a CDN |
+| Native apps | GitHub releases | GitHub releases and app stores | Same |
+| SDKs | npm, PyPI, Maven Central, NuGet | Same | Same |
+
+## Start: one VM
+
+Good for teams, side projects and most single-company installs. One virtual machine
+(2 vCPU and 4 GB RAM is a comfortable start) runs the [Docker Compose stack](/docs/getting-started/self-hosting).
+
+```text
+              Internet (HTTPS)
+                     │
+          ┌──────────▼──────────┐
+          │  Caddy or Traefik   │  TLS, HTTP → HTTPS
+          └────┬───────────┬────┘
+            /  │           │  /api
+      ┌────────▼───┐ ┌─────▼─────────┐
+      │ dashboard  │ │ Apikee server │
+      └────────────┘ └──┬─────┬────┬─┘
+             ┌──────────▼┐ ┌──▼───┐┌▼─────────┐
+             │ Postgres  │ │Mongo ││ S3 store │
+             └─────┬─────┘ └──────┘└──────────┘
+                   │  named volumes on the VM
+                   └─▶ nightly backup, off-site
+```
+
+- Keep every database port off the public interface. Only the proxy listens on 80 and 443.
+- Back up PostgreSQL every night to storage outside the VM, and test a restore.
+- **Object storage.** MinIO stopped publishing its free community Docker images in
+  October 2025, so a stack that uses `minio/minio` no longer gets security updates. Use a
+  managed S3-compatible service, or an actively maintained self-hosted one such as Garage
+  or SeaweedFS. The documents stored there are regenerated from your endpoint registry,
+  so switching loses nothing important.
+- Managed platforms like Dokploy, Coolify and CapRover run the same Compose file.
+
+## Grow: move the data out
+
+When the instance matters to customers, move state to managed services and make the
+server disposable.
+
+- Run the server image on a container platform (any that runs Docker images and gives you
+  a health check and rolling deploys). Start with two replicas so a deploy never takes it
+  down; migrations take a PostgreSQL advisory lock, so replicas can start together.
+- Use managed PostgreSQL with point-in-time recovery. It holds keys, clients and settings,
+  so it's the one store you can't rebuild.
+- Use managed MongoDB for request logs and set a retention period that matches your
+  obligations (see [Analytics](/docs/platform/analytics#retention)).
+- Pin image versions (`ghcr.io/apikee-dev/apikee:X.Y.Z`) so a redeploy never upgrades by surprise.
+
+## Large: highly available
+
+For high request volumes or strict uptime targets:
+
+- Replicas in at least two zones behind the load balancer, autoscaled on CPU and request latency.
+- PostgreSQL in multi-zone mode with a connection pooler in front (see [Scaling](/docs/architecture/scaling#postgresql-connections)).
+- MongoDB as a replica set, with logs partitioned or expired by time.
+- A CDN in front of the dashboard's static assets and the docs site.
+- Secrets (`APIKEE_SECRET`, database passwords, SMTP and OAuth credentials) in your cloud's
+  secret manager, injected as environment variables.
+
+<Callout type="info">
+  Your APIs keep verifying keys locally even if the whole platform is down. High
+  availability protects the console, key management and server-side checks, not your
+  API's ability to authenticate requests.
+</Callout>
+
+## What runs where, and why
+
+| Choice | Reason |
+| --- | --- |
+| Dashboard on the same origin as the server | The session cookie stays first-party and the browser needs no CORS rules. A separate origin works too: add it to `AUTH_TRUSTED_ORIGINS`. |
+| Logs in a separate database | Log volume can grow without touching the database that holds keys. |
+| Object storage instead of local disk | Server replicas stay stateless, so any of them can serve any request. |
+| Containers everywhere | The same images run on a laptop, a VM or Kubernetes. Manifests for Kubernetes and Swarm are in the server repository's `deploy/` folder. |
