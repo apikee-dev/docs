@@ -47,12 +47,22 @@ key to try calls from the browser.
 
 ### Issuing keys from a route
 
+Issue keys from an authenticated route. Take the tenant from the caller's key, never from the
+request, and only grant scopes the caller already holds:
+
 ```python
-@app.post("/keys")                  # public — your own auth in front of it
-def create_key(tenant: str, scopes: str = "read"):
-    key = app.apikee.create(tenant, scopes=scopes.split(","))
-    return {"key": key}             # returned once — store it
+from fastapi import HTTPException
+
+@app.post("/keys")  # issue a key for the caller's own tenant, never wider than the caller's
+def create_key(scopes: list[str], claims: ApikeeClaims = Depends(require_scope("keys:write"))):
+    if not set(scopes) <= set(claims.scopes):
+        raise HTTPException(403, "cannot grant scopes you do not hold")
+    return {"key": app.apikee.create(claims.tenant, scopes=scopes)}  # shown once, never stored
 ```
+
+Create the first key with a command or a deploy job, as the
+[saas-api example](https://github.com/apikee-dev/python/tree/main/examples/fastapi/saas-api) does
+with `python -m app.issue_key`.
 
 ## Flask
 
@@ -85,6 +95,20 @@ try:
     claims = apikee.protect(request.headers.get("x-api-key"))
 except ApikeeError as err:
     return JSONResponse({"error": err.code}, status_code=401)
+```
+
+With Starlette, `apikee.middleware` is ASGI middleware. Adding it to the app protects every route,
+including health checks. To protect only some routes, attach it per route or per `Mount`:
+
+```python
+from starlette.middleware import Middleware
+from starlette.routing import Route
+
+protected = [Middleware(apikee.middleware)]
+routes = [
+    Route("/health", health),                           # public
+    Route("/v1/items", items, middleware=protected),
+]
 ```
 
 ## Issuing keys
@@ -129,4 +153,5 @@ server.create_client_with_key(name="Acme mobile app", client_type="company")
 
 - [PyPI](https://pypi.org/project/apikee/)
 - [Source](https://github.com/apikee-dev/python)
+- [Examples](/examples): runnable apps for this SDK, from a quickstart to a multi-tenant SaaS API
 - [Contributing](https://github.com/apikee-dev/python/blob/main/CONTRIBUTING.md)

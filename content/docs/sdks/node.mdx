@@ -66,6 +66,17 @@ injectFastifySwagger(fastify)              // optional, for @fastify/swagger
 fastify.get('/v1/users', async (req) => ({ tenant: req.apikee.tenant }))
 ```
 
+The plugin protects the routes of the context that registers it. To keep some routes public, protect
+a group inside a child context:
+
+```ts
+fastify.get('/health', async () => ({ status: 'ok' }))      // public
+fastify.register(async api => {
+  await api.register(apikeePlugin)
+  api.get('/v1/data', async req => ({ tenant: req.apikee.tenant }))
+})
+```
+
 ## Hono (edge-ready)
 
 ```ts
@@ -167,4 +178,5 @@ git history and build output. See [Secret scanning](/security/secret-scanning).
 
 - [npm](https://www.npmjs.com/package/apikee)
 - [Source](https://github.com/apikee-dev/node)
+- [Examples](/examples): runnable apps for this SDK, from a quickstart to a multi-tenant SaaS API
 - [Contributing](https://github.com/apikee-dev/node/blob/main/CONTRIBUTING.md)

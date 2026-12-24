@@ -17,30 +17,39 @@ icon: Java
 <dependency>
   <groupId>dev.apikee</groupId>
   <artifactId>apikee-spring</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.2</version>
 </dependency>
 ```
 
 ```kotlin
-implementation("dev.apikee:apikee-spring:0.1.0")
+implementation("dev.apikee:apikee-spring:0.1.2")
 ```
 
 ## Configure
 
-The servlet filter and the SpringDoc security customizer auto-configure as soon as
-the dependency is on the classpath.
+The servlet filter auto-configures as soon as the dependency is on the classpath. It covers every
+request except the paths in `exclude-paths`. The SpringDoc security customizer is added when
+SpringDoc is on the classpath. SpringDoc is optional.
 
 ```yaml
 apikee:
   secrets:
     - ${APIKEE_SECRET}          # required; a list, so you can rotate
   header-name: x-api-key        # default
+  exclude-paths:                # served without a key; Spring path patterns
+    - /health
+    - /swagger-ui.html
+    - /swagger-ui/**
+    - /v3/api-docs/**
 
   # Server mode (optional)
   server-key: ${APIKEE_SERVER_KEY}
   project-env: payments-api-production
   fail-open: true
 ```
+
+For a key ring, set `APIKEE_SIGNING_KEYS="k2:<secret>,k1:<secret>"` (active key first) in the
+environment, or list `apikee.signing-keys` entries with `kid` and `secret`.
 
 ## Reading claims
 
@@ -77,7 +86,7 @@ ApikeeKeyEngine engine = new ApikeeKeyEngine(List.of(System.getenv("APIKEE_SECRE
 String key = engine.create(KeyOptions.builder()
     .tenant("acme")
     .scopes(List.of("read:users"))
-    .expiresIn(Duration.ofDays(90))
+    .expiresAt(Instant.now().plus(Duration.ofDays(90)))
     .build());
 // apikee_… — returned once
 ```
@@ -118,3 +127,4 @@ automatically — no annotation needed per route.
 
 - [Maven Central](https://central.sonatype.com/artifact/dev.apikee/apikee-spring)
 - [Source](https://github.com/apikee-dev/java)
+- [Examples](/examples): runnable apps for this SDK, from a quickstart to a multi-tenant SaaS API

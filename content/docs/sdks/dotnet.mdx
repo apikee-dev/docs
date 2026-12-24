@@ -37,7 +37,17 @@ builder.Services.AddApikee(o => {
 builder.Services.AddSwaggerGen(c => c.AddApikeeSecurityDefinition());  // 🔒 everywhere
 
 var app = builder.Build();
-app.UseApikee();
+app.UseApikee();   // every request after this line needs a key
+```
+
+`UseApikee()` protects every request, including health checks and Swagger. To leave some paths public,
+run it on a branch:
+
+```csharp
+app.MapGet("/health", () => Results.Ok());
+app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments("/health")
+                && !ctx.Request.Path.StartsWithSegments("/swagger"),
+            branch => branch.UseApikee());
 ```
 
 ## Controllers
@@ -58,6 +68,9 @@ public class UserController : ControllerBase
 }
 ```
 
+`[Apikee]` verifies the key itself when `UseApikee()` hasn't run for the request, so you can protect
+selected controllers without the middleware. It needs `AddApikee()`.
+
 ## Minimal APIs
 
 ```csharp
@@ -72,17 +85,21 @@ app.MapGet("/v1/users", (HttpContext ctx) => {
 ```csharp
 public class KeyController(ApikeeClient apikee) : ControllerBase
 {
-    [HttpPost("/keys"), AllowAnonymous]
-    public async Task<IActionResult> Create([FromQuery] string tenant)
+    // Issue a key for the caller's own tenant, never wider than the caller's scopes
+    [HttpPost("/keys"), Apikee(Scopes = "keys:write")]
+    public async Task<IActionResult> Create([FromBody] string[] scopes)
     {
-        string key = await apikee.CreateAsync(tenant, keyOpts: new KeyOptions {
-            Tenant = tenant,
-            Scopes = ["read", "write"],
-        });
-        return StatusCode(201, new { key });   // returned once
+        var caller = (ApikeeClaims) HttpContext.Items["apikee.claims"]!;
+        if (!scopes.All(caller.Scopes.Contains)) return StatusCode(403);
+        string key = await apikee.CreateAsync(caller.Tenant,
+            keyOpts: new KeyOptions { Tenant = caller.Tenant, Scopes = scopes });
+        return StatusCode(201, new { key });   // returned once, never stored
     }
 }
 ```
+
+Create the first key with a command or a deploy job rather than a route, as the
+[saas-api example](https://github.com/apikee-dev/dotnet/tree/main/examples/aspnet-core/saas-api) does with `issue-key`.
 
 ## Describing endpoints
 
@@ -116,4 +133,5 @@ await server.CreateClientWithKeyAsync(new CreateClientOptions {
 
 - [NuGet](https://www.nuget.org/packages/Apikee/)
 - [Source](https://github.com/apikee-dev/dotnet)
+- [Examples](/examples): runnable apps for this SDK, from a quickstart to a multi-tenant SaaS API
 - [Contributing](https://github.com/apikee-dev/dotnet/blob/main/CONTRIBUTING.md)

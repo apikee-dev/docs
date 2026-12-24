@@ -1,100 +1,157 @@
 ---
 title: Examples
-description: Runnable example APIs for every framework the Apikee SDKs support, with the commands to issue a key and call each protected route.
+description: Complete, runnable example applications for every Apikee SDK, from a one-file quickstart to a multi-tenant SaaS API and service-to-service auth with Docker.
 icon: Terminal
 ---
 
-Each SDK repository has an `examples/` folder with a small API that issues keys and protects its routes with
-the SDK. They all follow the same pattern, so once one makes sense, the others will too.
+Each SDK repository has an `examples/` folder with complete applications, one folder per
+`<framework>/<use-case>`. Every example has a README covering prerequisites, configuration and how to run
+it. CI runs every example on each change. The full applications also have tests, a Dockerfile and a
+`compose.yaml`, and CI builds and runs those stacks too.
 
-| Framework | Language | Folder | Port | API docs |
-| --- | --- | --- | --- | --- |
-| Express | Node.js | [`node/examples/express`](https://github.com/apikee-dev/node/tree/main/examples/express) | 3000 | `/docs` |
-| Fastify | Node.js | [`node/examples/fastify`](https://github.com/apikee-dev/node/tree/main/examples/fastify) | 3001 | `/docs` |
-| Hono | Node.js | [`node/examples/hono`](https://github.com/apikee-dev/node/tree/main/examples/hono) | 3002 | `/docs` |
-| FastAPI | Python | [`python/examples/fastapi`](https://github.com/apikee-dev/python/tree/main/examples/fastapi) | 8000 | `/docs` |
-| Flask | Python | [`python/examples/flask`](https://github.com/apikee-dev/python/tree/main/examples/flask) | 5000 | none |
-| Starlette | Python | [`python/examples/starlette`](https://github.com/apikee-dev/python/tree/main/examples/starlette) | 8000 | none |
-| Spring Boot | Java | [`java/examples/spring-boot`](https://github.com/apikee-dev/java/tree/main/examples/spring-boot) | 8080 | `/swagger-ui.html` |
-| ASP.NET Core | .NET | [`dotnet/examples/aspnet-core`](https://github.com/apikee-dev/dotnet/tree/main/examples/aspnet-core) | printed by `dotnet run` | `/swagger` |
+## Which one should I start from?
 
-## How every example works
+| You are building | Start from | What it shows |
+| --- | --- | --- |
+| A public API that customers call with keys | **saas-api** | Tenant isolation, self-service key issuance without scope escalation, revocation, plan-based rate limits, OpenAPI docs, SQLite |
+| Calls between your own services, jobs or workers | **internal-services** | Short-lived keys per service, key-ring rotation, environment pinning, audit logs, a one-shot keygen job |
+| A first look, or a prototype | **quickstart** | One small app per framework, with a key in under a minute |
 
-- **`POST /keys`** issues a key for the `tenant` query parameter. The example routes that take `scopes` default
-  to `read,write`.
-- **A list route** (`GET /products`, `/items`, `/todos`, `/notes` or `/links`) needs any valid key and returns
-  only the caller's tenant's data.
-- **A create route** checks for the `write` scope in every example except Fastify, which only checks that the
-  key is valid.
-- **A delete route**, where the example has one, needs `admin`. A `read,write` key gets `403` there, which is the
-  point: try it.
-- **`GET /health`** is public. Several examples also have **`GET /me`**, which returns the key's claims.
+The full applications are built the same way in every language. The routes, error codes and compose
+services match, so you can read the one in your language and compare it with another.
 
-Data is kept in memory and is gone when the process stops.
+<Tabs items={['Node.js', 'Python', 'Java', '.NET']}>
+<Tab value="Node.js">
+
+| Example | Framework | Local port |
+| --- | --- | --- |
+| [`express/saas-api`](https://github.com/apikee-dev/node/tree/main/examples/express/saas-api) | Express 5 | 3000 |
+| [`fastify/internal-services`](https://github.com/apikee-dev/node/tree/main/examples/fastify/internal-services) | Fastify 5 | 3000 |
+| [`express/quickstart`](https://github.com/apikee-dev/node/tree/main/examples/express/quickstart) | Express | 3000 |
+| [`fastify/quickstart`](https://github.com/apikee-dev/node/tree/main/examples/fastify/quickstart) | Fastify | 3001 |
+| [`hono/quickstart`](https://github.com/apikee-dev/node/tree/main/examples/hono/quickstart) | Hono (Node, Workers, Deno, Bun) | 3002 |
+
+Index: [node/examples](https://github.com/apikee-dev/node/tree/main/examples)
+
+</Tab>
+<Tab value="Python">
+
+| Example | Framework | Local port |
+| --- | --- | --- |
+| [`fastapi/saas-api`](https://github.com/apikee-dev/python/tree/main/examples/fastapi/saas-api) | FastAPI | 8000 |
+| [`flask/internal-services`](https://github.com/apikee-dev/python/tree/main/examples/flask/internal-services) | Flask, gunicorn | 8000 |
+| [`fastapi/quickstart`](https://github.com/apikee-dev/python/tree/main/examples/fastapi/quickstart) | FastAPI | 8000 |
+| [`flask/quickstart`](https://github.com/apikee-dev/python/tree/main/examples/flask/quickstart) | Flask | 5000 |
+| [`starlette/quickstart`](https://github.com/apikee-dev/python/tree/main/examples/starlette/quickstart) | Starlette (any ASGI app) | 8000 |
+
+Index: [python/examples](https://github.com/apikee-dev/python/tree/main/examples)
+
+</Tab>
+<Tab value="Java">
+
+| Example | Framework | Local port |
+| --- | --- | --- |
+| [`spring-boot/saas-api`](https://github.com/apikee-dev/java/tree/main/examples/spring-boot/saas-api) | Spring Boot 4, JDBC | 3000 (8080 in Docker) |
+| [`spring-boot/internal-services`](https://github.com/apikee-dev/java/tree/main/examples/spring-boot/internal-services) | Spring Boot 4 | 3000 (8080 in Docker) |
+| [`spring-boot/quickstart`](https://github.com/apikee-dev/java/tree/main/examples/spring-boot/quickstart) | Spring Boot 4, SpringDoc | 8080 |
+
+Index: [java/examples](https://github.com/apikee-dev/java/tree/main/examples)
+
+</Tab>
+<Tab value=".NET">
+
+| Example | Framework | Local port |
+| --- | --- | --- |
+| [`aspnet-core/saas-api`](https://github.com/apikee-dev/dotnet/tree/main/examples/aspnet-core/saas-api) | ASP.NET Core controllers, built-in rate limiter | 3000 (8080 in Docker) |
+| [`aspnet-core/internal-services`](https://github.com/apikee-dev/dotnet/tree/main/examples/aspnet-core/internal-services) | ASP.NET Core minimal APIs | 8080 |
+| [`aspnet-core/quickstart`](https://github.com/apikee-dev/dotnet/tree/main/examples/aspnet-core/quickstart) | ASP.NET Core controllers, Swagger | 5000 |
+
+Index: [dotnet/examples](https://github.com/apikee-dev/dotnet/tree/main/examples)
+
+</Tab>
+</Tabs>
+
+## Choosing the patterns you need
+
+You don't have to copy a whole example. Each pattern below is small and appears in at least one of them:
+
+| Need | Pattern | Shown in |
+| --- | --- | --- |
+| Know who is calling | Read the key's `tenant` claim. Never take the tenant from the request | saas-api, internal-services |
+| Limit what a key can do | Set `scopes` when you issue a key and check them on each route | all |
+| Let customers manage their own keys | Issue keys from an authenticated route. The new key's scopes must be a subset of the caller's | saas-api |
+| Take a key back before it expires | Record issued key ids and reject revoked ones after verification | saas-api |
+| Avoid a revocation list | Short expiry (24 hours) and re-mint on a schedule | internal-services |
+| Rotate the signing secret without downtime | `APIKEE_SIGNING_KEYS=new:...,old:...` | internal-services |
+| Keep customer keys and internal keys apart | Set `environment` at issuance and require it when verifying | internal-services |
+| Per-customer limits | Put the plan in the key's `meta` and read it from the claims | saas-api |
+| Keep health checks and docs public | Protect only the API routes (each SDK's way is below) | all |
+| Catch keys committed to git | `npx apikee scan` in CI or as a pre-commit hook | [Secret scanning](/security/secret-scanning) |
+
+The way to leave some routes public differs by framework:
+
+| SDK | Protect a group of routes |
+| --- | --- |
+| Express | Mount `apikeeMiddleware` after the public routes, or on a router |
+| Fastify | Register `apikeePlugin` inside a child context: `app.register(async api => { await api.register(apikeePlugin); ... })` |
+| Hono | `app.use('/v1/*', apikeeMiddleware({}))` |
+| FastAPI | `ApikeeDepends()` or `Depends(require_scope(...))` on the routes or an `APIRouter` |
+| Flask | `init_apikee(app, exclude_paths={'/health'})` |
+| Starlette / ASGI | `Route(..., middleware=[Middleware(apikee.middleware)])` per route or `Mount` |
+| Spring Boot | `apikee.exclude-paths: [/health, /swagger-ui/**, /v3/api-docs/**]` |
+| ASP.NET Core | `app.UseWhen(ctx => !IsPublic(ctx.Request.Path), b => b.UseApikee())`, or `[Apikee]` on controllers |
+
+## Run a quickstart
+
+The quickstarts keep everything in memory and have an open `POST /keys` route, so you can get a key without
+setting anything else up.
 
 <Callout type="warn">
-`POST /keys` is open to anyone in these examples, so you can get a key without setting anything else up. Never
-ship an unauthenticated key-issuing route. In a real service, issue keys from an admin-only route, a script, or
-the Apikee dashboard.
+Never ship an unauthenticated key-issuing route. In a real service, issue keys from an authenticated route
+that grants only the caller's own scopes, or from a script or deploy job, as the saas-api examples do.
 </Callout>
 
-## 1. Set a signing secret
-
-The Node.js and Python examples read `APIKEE_SECRET` and fail with `APIKEE_SECRET is not set` without it:
+Every example reads its signing secret from the environment. Generate one for your shell:
 
 ```bash
 export APIKEE_SECRET=$(openssl rand -hex 32)
 ```
 
-The Spring Boot example reads its secret from `application.yml`, and the ASP.NET Core example reads
-`Apikee:Secret` from `appsettings.json`. Both ship with a placeholder value for local runs only. Replace it, or
-for .NET override it with the `Apikee__Secret` environment variable.
-
-Every service that verifies a key needs the same secret that signed it. See
-[Configuration](/getting-started/configuration) for every option.
-
-## 2. Start an example
+Every service that verifies a key needs the secret that signed it. See
+[Configuration](/getting-started/configuration) for every option. Then start the quickstart. Each SDK's
+examples use the SDK from the same checkout, so you build or install it from the repository root first:
 
 <Tabs items={['Node.js', 'Python', 'Java', '.NET']}>
 <Tab value="Node.js">
 
 ```bash
-cd examples/express        # or fastify, hono
-pnpm install
+git clone https://github.com/apikee-dev/node && cd node
+pnpm install && pnpm build
+cd examples/express/quickstart        # or fastify/quickstart, hono/quickstart
 pnpm start
 ```
-
-The Hono example uses the Node.js server adapter here. The same app code runs on other Hono runtimes.
 
 </Tab>
 <Tab value="Python">
 
 ```bash
-# FastAPI
-cd examples/fastapi
-pip install "apikee[fastapi]" uvicorn
+git clone https://github.com/apikee-dev/python && cd python/examples/fastapi/quickstart
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -e "../../..[fastapi]" uvicorn
 uvicorn main:app --reload
-
-# Flask
-cd examples/flask
-pip install apikee flask
-python app.py
-
-# Starlette
-cd examples/starlette
-pip install apikee starlette uvicorn
-uvicorn app:app --reload
 ```
+
+For Flask: `cd examples/flask/quickstart`, `pip install -e "../../..[flask]"`, `python app.py`.
+For Starlette: `cd examples/starlette/quickstart`, `pip install -e "../../.." starlette uvicorn`,
+`uvicorn app:app --reload`.
 
 </Tab>
 <Tab value="Java">
 
-The Java SDK isn't on Maven Central yet, so install it into your local Maven repository first, from the root of
-the `java` repository:
-
 ```bash
-mvn -q install -DskipTests
-cd examples/spring-boot
+git clone https://github.com/apikee-dev/java && cd java
+mvn install -DskipTests
+cd examples/spring-boot/quickstart
 mvn spring-boot:run
 ```
 
@@ -102,39 +159,53 @@ mvn spring-boot:run
 <Tab value=".NET">
 
 ```bash
-cd examples/aspnet-core
-dotnet run
+git clone https://github.com/apikee-dev/dotnet && cd dotnet/examples/aspnet-core/quickstart
+dotnet run --urls http://localhost:5000
 ```
-
-`dotnet run` prints the address it listens on. Open `/swagger` on that address.
 
 </Tab>
 </Tabs>
 
-## 3. Issue a key and call the API
-
-These commands use the Express example. For the others, change the port and the resource name from the table
-above.
+Issue a key and call the API. These commands use the Express quickstart. For the others, the resource and port
+are in the quickstart's README: `/items` on Fastify (3001), Starlette (8000) and Spring Boot (8080), `/links` on
+Hono (3002), `/todos` on FastAPI (8000), `/notes` on Flask (5000) and ASP.NET Core (5000).
 
 ```bash
-# Issue a key (the response is JSON with the key in it)
-curl -X POST "http://localhost:3000/keys?tenant=acme&scopes=read,write"
-
-# Keep it in your shell only, never in a file you commit
-export KEY="apikee_..."
+KEY=$(curl -s -X POST "http://localhost:3000/keys?tenant=acme&scopes=read,write" \
+  | node -pe "JSON.parse(require('fs').readFileSync(0)).key")
 
 curl -H "x-api-key: $KEY" http://localhost:3000/products                 # 200
 curl -X POST -H "x-api-key: $KEY" -H "Content-Type: application/json" \
   -d '{"name":"Widget","price":9.99}' http://localhost:3000/products     # 201
-curl -X DELETE -H "x-api-key: $KEY" http://localhost:3000/products/1     # 403, needs admin
-curl http://localhost:3000/products                                       # 401, no key
+curl -i http://localhost:3000/products                                    # 401 MISSING_KEY
 ```
 
-Issue a second key with `scopes=read,write,admin` and the delete goes through. Change one character of a key and
-you get `401`: the signature no longer matches.
+Change one character of a key and you get `401`, because the signature no longer matches. Keep keys in your
+shell only, never in a file you commit. [Secret scanning](/security/secret-scanning) catches the ones that slip
+into a repository.
 
-The examples print keys to your terminal because they're local demos with throwaway secrets. Treat real keys
-like passwords. [Secret scanning](/security/secret-scanning) can catch the ones that slip into a repository.
+## Run a full application with Docker
+
+The saas-api and internal-services examples run with Docker Compose. The image is built from the repository
+root, so it uses the SDK from that checkout. For example, the Node.js saas-api:
+
+```bash
+cd node/examples/express/saas-api
+cp .env.example .env          # set APIKEE_SECRET to the output of: openssl rand -hex 32
+docker compose up --build -d
+KEY=$(docker compose run --rm -T api node scripts/issue-key.js --tenant acme --plan pro)
+curl -H "x-api-key: $KEY" localhost:3000/v1/me
+```
+
+The first key is created by a command, not a route: `issue-key` prints only the key to stdout, so you can
+capture it in a variable. After that, keys are managed through the authenticated `/v1/keys` routes. Each
+example's README has the exact command for its language.
+
+internal-services runs three containers from one image:
+
+- `keygen` mints a 24-hour key for the worker into a shared volume, then exits.
+- `inventory` verifies keys with the key ring.
+- `worker` calls inventory with only its key file, and never sees the signing keys.
 
 ## Where to go next
 
