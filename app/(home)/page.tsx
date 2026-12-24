@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, ArrowUpRight, BookOpen, Braces, KeyRound, Layers, Server, ShieldCheck, Terminal } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Braces, Layers, Rocket, Server, Settings, ShieldCheck, Terminal } from 'lucide-react';
 import { SiDotnet, SiGithub, SiNodedotjs, SiOpenjdk, SiPython } from 'react-icons/si';
 import { Brand } from '@/components/brand';
 import { SearchButton, ThemeToggle } from '@/components/home-controls';
@@ -7,12 +7,26 @@ import { StructuredData } from '@/components/structured-data';
 import { appDescription, githubUrl, pageUrl, platformUrl, siteName, absoluteUrl } from '@/lib/shared';
 import { pageMetadata } from '@/lib/seo';
 
-export const metadata = pageMetadata('API key authentication & SDK guides', appDescription, '/');
+export const metadata = pageMetadata('Documentation', appDescription, '/');
 
-const guides = [
-  { title: 'Understand the building blocks', text: 'Workspaces, projects, clients, keys, and the scopes that connect them.', href: '/docs/concepts', icon: Layers, label: 'CORE CONCEPTS' },
-  { title: 'Run it on your infrastructure', text: 'Deploy the platform, configure your instance, and invite your team.', href: '/docs/getting-started/self-hosting', icon: Server, label: 'SELF-HOSTING' },
-  { title: 'Build against the REST API', text: 'Manage clients, issue keys, register endpoints, and query request logs.', href: '/docs/api', icon: Braces, label: 'API REFERENCE' },
+const startHere = [
+  { title: 'Quickstart', text: 'Install an SDK, issue a key and protect your first endpoint.', href: '/docs/getting-started/quickstart', icon: Rocket, label: 'GETTING STARTED' },
+  { title: 'Self-hosting', text: 'Run the Apikee server and the web dashboard with Docker.', href: '/docs/getting-started/self-hosting', icon: Server, label: 'GETTING STARTED' },
+  { title: 'Core concepts', text: 'Organizations, projects, environments, clients, keys and scopes.', href: '/docs/concepts', icon: Layers, label: 'CONCEPTS' },
+];
+const reference = [
+  { title: 'REST API', text: 'Projects, clients, endpoints, and the validate endpoint.', href: '/docs/api', icon: Braces, label: 'REFERENCE' },
+  { title: 'Configuration', text: 'Every environment variable the server reads.', href: '/docs/getting-started/configuration', icon: Settings, label: 'REFERENCE' },
+  { title: 'Security model', text: 'What Apikee protects, what it does not, and the open audit items.', href: '/docs/security/overview', icon: ShieldCheck, label: 'SECURITY' },
+];
+const more = [
+  { title: 'Web, desktop and mobile apps', href: '/docs/apps' },
+  { title: 'Secret scanning', href: '/docs/security/secret-scanning' },
+  { title: 'Developer portal', href: '/docs/platform/developer-portal' },
+  { title: 'Documentation & OpenAPI', href: '/docs/platform/openapi' },
+  { title: 'Analytics & request logs', href: '/docs/platform/analytics' },
+  { title: 'Teams & roles', href: '/docs/administration/teams' },
+  { title: 'Open source & contributing', href: '/docs/open-source' },
 ];
 const sdks = [
   { name: 'Python', icon: SiPython, frameworks: 'FastAPI · Flask · ASGI', command: 'pip install apikee', slug: 'python' },
@@ -32,11 +46,11 @@ export default function HomePage() {
       <main id="main-content">
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <p className="eyebrow"><span /> THE APIKEE DEVELOPER DOCS</p>
-            <h1 id="hero-title">Your API.<br />Access, <span>under control.</span></h1>
-            <p className="hero-description">From your first API key to a platform your team can run. Integrate an SDK, define access, and build with Apikee.</p>
-            <div className="hero-actions"><Link className="button-primary" href="/docs/getting-started/quickstart">Start building <ArrowRight size={17} aria-hidden="true" /></Link><Link className="button-text" href="/docs">Explore the docs <BookOpen size={17} aria-hidden="true" /></Link></div>
-            <SearchButton /><p className="hero-note"><ShieldCheck size={15} aria-hidden="true" /> Open source. Self-hosted. Built for your stack.</p>
+            <p className="eyebrow"><span /> DOCUMENTATION</p>
+            <h1 id="hero-title">Apikee <span>docs</span></h1>
+            <p className="hero-description">Guides and references for Apikee, the open-source API key platform. Add an SDK to your API, run the server, call the REST API, and manage keys from the apps.</p>
+            <SearchButton />
+            <div className="hero-actions"><Link className="button-primary" href="/docs/getting-started/quickstart">Quickstart <ArrowRight size={17} aria-hidden="true" /></Link><Link className="button-text" href="/docs">Browse all docs <BookOpen size={17} aria-hidden="true" /></Link></div>
           </div>
           <div className="code-window" aria-label="Example: protect an Express endpoint with Apikee">
             <div className="code-bar"><span className="window-dots" aria-hidden="true"><i /><i /><i /></span><span>your-api.ts</span><span className="code-language">EXPRESS</span></div>
@@ -45,17 +59,21 @@ export default function HomePage() {
             <div className="code-result"><span><ShieldCheck size={16} aria-hidden="true" /> Your endpoint, protected</span><Link href="/docs/sdks/node">Node.js guide <ArrowRight size={14} aria-hidden="true" /></Link></div>
           </div>
         </section>
-        <section className="docs-section" aria-labelledby="guides-title">
-          <div className="section-heading"><div><p className="eyebrow">FIND YOUR STARTING POINT</p><h2 id="guides-title">A clear path from here.</h2></div><Link href="/docs/getting-started/quickstart">Follow the quickstart <ArrowRight size={16} aria-hidden="true" /></Link></div>
-          <div className="guide-grid">{guides.map(({ title, text, href, icon: Icon, label }) => <Link className="guide-card" href={href} key={href}><div className="guide-top"><Icon size={23} aria-hidden="true" /><ArrowUpRight size={18} aria-hidden="true" /></div><span className="card-eyebrow">{label}</span><h3>{title}</h3><p>{text}</p></Link>)}</div>
+        <section className="docs-section" aria-labelledby="start-title">
+          <div className="section-heading"><div><p className="eyebrow">START HERE</p><h2 id="start-title">Get Apikee running</h2></div><Link href="/docs">All docs <ArrowRight size={16} aria-hidden="true" /></Link></div>
+          <div className="guide-grid">{startHere.map(({ title, text, href, icon: Icon, label }) => <Link className="guide-card" href={href} key={href}><div className="guide-top"><Icon size={23} aria-hidden="true" /><ArrowUpRight size={18} aria-hidden="true" /></div><span className="card-eyebrow">{label}</span><h3>{title}</h3><p>{text}</p></Link>)}</div>
+        </section>
+        <section className="docs-section" aria-labelledby="reference-title">
+          <div className="section-heading"><div><p className="eyebrow">LOOK IT UP</p><h2 id="reference-title">Reference</h2></div></div>
+          <div className="guide-grid">{reference.map(({ title, text, href, icon: Icon, label }) => <Link className="guide-card" href={href} key={href}><div className="guide-top"><Icon size={23} aria-hidden="true" /><ArrowUpRight size={18} aria-hidden="true" /></div><span className="card-eyebrow">{label}</span><h3>{title}</h3><p>{text}</p></Link>)}</div>
         </section>
         <section className="docs-section sdk-section" aria-labelledby="sdks-title">
-          <div className="section-heading"><div><p className="eyebrow">USE THE TOOLS YOU KNOW</p><h2 id="sdks-title">One approach. Your language.</h2></div><Link href="/docs/sdks">Compare the SDKs <ArrowRight size={16} aria-hidden="true" /></Link></div>
+          <div className="section-heading"><div><p className="eyebrow">SDKS</p><h2 id="sdks-title">Pick your language</h2></div><Link href="/docs/sdks">Compare the SDKs <ArrowRight size={16} aria-hidden="true" /></Link></div>
           <div className="sdk-grid">{sdks.map(({ name, icon: Icon, frameworks, command, slug }) => <Link className="sdk-card" href={`/docs/sdks/${slug}`} key={slug}><Icon size={30} aria-hidden="true" /><h3>{name}<ArrowUpRight size={16} aria-hidden="true" /></h3><p>{frameworks}</p><code>{command}</code></Link>)}</div>
         </section>
-        <section className="platform-section" aria-labelledby="platform-title">
-          <div><p className="eyebrow"><KeyRound size={15} aria-hidden="true" /> BEYOND THE FIRST KEY</p><h2 id="platform-title">Bring your API operations together.</h2><p>Give your team a shared place to manage access, publish documentation, and understand usage.</p></div>
-          <nav aria-label="Platform guides"><Link href="/docs/platform/developer-portal">Developer portal <ArrowRight size={16} aria-hidden="true" /></Link><Link href="/docs/platform/openapi">Documentation & OpenAPI <ArrowRight size={16} aria-hidden="true" /></Link><Link href="/docs/platform/analytics">Analytics & request logs <ArrowRight size={16} aria-hidden="true" /></Link><Link href="/docs/administration/teams">Teams & roles <ArrowRight size={16} aria-hidden="true" /></Link></nav>
+        <section className="platform-section" aria-labelledby="more-title">
+          <div><p className="eyebrow">MORE GUIDES</p><h2 id="more-title">Everything else</h2><p>Apps, secret scanning, the developer portal, analytics, team management and how to contribute.</p></div>
+          <nav aria-label="More guides">{more.map(({ title, href }) => <Link href={href} key={href}>{title} <ArrowRight size={16} aria-hidden="true" /></Link>)}</nav>
         </section>
       </main>
       <footer className="site-footer"><Link href="/" aria-label="Apikee documentation home"><Brand /></Link><p>The open-source API key platform.</p><nav aria-label="Footer navigation"><a href={githubUrl}>Contribute on GitHub <ArrowUpRight size={14} aria-hidden="true" /></a><Link href="/docs">Documentation</Link></nav></footer>
