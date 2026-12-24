@@ -75,7 +75,7 @@ for (const file of htmlFiles) {
       const data = JSON.parse(json);
       const graph = data['@graph'] ?? [data];
       check(data['@context'] === 'https://schema.org', name + ': invalid schema context');
-      if (name.startsWith('docs/')) {
+      if (name !== 'index.html') {
         check(graph.some((item) => item['@type'] === 'TechArticle' && item.url === expected), name + ': invalid article data');
         check(graph.some((item) => item['@type'] === 'BreadcrumbList'), name + ': missing breadcrumbs');
       }

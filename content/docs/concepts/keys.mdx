@@ -39,7 +39,7 @@ const key = await apikee.create('acme', { scopes: ['read:users'], expiresIn: '90
 `expiresIn` accepts a duration string (`"90d"`, `"24h"`, `"3600s"`), a timestamp, or
 milliseconds. Omit it for a key that never expires.
 
-Through the platform — dashboard or [REST](/docs/api/clients) — keys are created on
+Through the platform — dashboard or [REST](/api/clients) — keys are created on
 a client, optionally several at once.
 
 <Callout type="warn">
@@ -63,7 +63,7 @@ redacted.
 | 5 | Owning client is active | `403` |
 | 6 | Caller IP is in the client's allow-list | `403` |
 | 7 | Request signature, when the environment has a public key | `401` |
-| 8 | [Template rate limits](/docs/concepts/clients#templates) | `429` + `Retry-After` |
+| 8 | [Template rate limits](/concepts/clients#templates) | `429` + `Retry-After` |
 
 Steps 1–2 are what your SDK does locally. Everything from step 3 needs the platform,
 which is why local mode cannot revoke.
@@ -148,4 +148,4 @@ the environment. The SDK then signs `{clientId}|{method_path}|{timestamp}` with 
 matching private key and sends it as `x-apikee-signature` (base64url). Signed
 requests are additionally held to a five-minute replay window.
 
-See [`setPublicKey`](/docs/api/projects) for configuring it.
+See [`setPublicKey`](/api/projects) for configuring it.

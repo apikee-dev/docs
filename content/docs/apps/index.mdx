@@ -11,11 +11,11 @@ its HTTP API. There is no Apikee cloud in between.
 
 | App | Built with | Get it |
 | --- | --- | --- |
-| [Web dashboard](/docs/apps/web-dashboard) | React + Vite, served by nginx | Container image `ghcr.io/apikee-dev/apikee-web` |
-| [Windows](/docs/apps/desktop#windows) | WinUI 3, .NET 10 | `.zip` for x64 and Arm64 |
-| [macOS](/docs/apps/desktop#macos) | SwiftUI | `.dmg` |
-| [Android](/docs/apps/mobile#android) | Kotlin, Jetpack Compose | `.apk`; Google Play when configured |
-| [iOS and iPadOS](/docs/apps/mobile#ios-and-ipados) | SwiftUI | TestFlight when configured |
+| [Web dashboard](/apps/web-dashboard) | React + Vite, served by nginx | Container image `ghcr.io/apikee-dev/apikee-web` |
+| [Windows](/apps/desktop#windows) | WinUI 3, .NET 10 | `.zip` for x64 and Arm64 |
+| [macOS](/apps/desktop#macos) | SwiftUI | `.dmg` |
+| [Android](/apps/mobile#android) | Kotlin, Jetpack Compose | `.apk`; Google Play when configured |
+| [iOS and iPadOS](/apps/mobile#ios-and-ipados) | SwiftUI | TestFlight when configured |
 
 Downloads are attached to every [GitHub release](https://github.com/apikee-dev/platform/releases)
 of the `apikee-dev/platform` repository, with a `SHA256SUMS.txt` to check them
@@ -41,7 +41,7 @@ settings, and passkey, social or SSO sign-in. Use the main Apikee console for th
   one instead. Disabling takes effect the next time the key is validated *through
   the Apikee server*. Services that verify keys fully offline with a shared signing
   secret keep accepting it until it expires. See
-  [Security model](/docs/security/overview#revocation).
+  [Security model](/security/overview#revocation).
 </Callout>
 
 ## Security at a glance
@@ -77,7 +77,7 @@ The apps need an Apikee server recent enough to include:
 - the key routes `POST /api/v1/client/{id}/keys`, `POST /api/v1/keys/{id}/revoke`
   and `DELETE /api/v1/keys/{id}`;
 - `AUTH_TRUSTED_ORIGINS` set to the dashboard's address, if you serve the
-  [web dashboard](/docs/apps/web-dashboard) on its own origin.
+  [web dashboard](/apps/web-dashboard) on its own origin.
 
 The exact HTTP calls are listed in
 [`docs/API.md`](https://github.com/apikee-dev/platform/blob/dev/docs/API.md).
@@ -88,4 +88,4 @@ Keys issued in the apps are validated by your Apikee server. In the dashboard,
 **Keys → Integrate** shows, for each client, the SDK server-mode settings and the
 validation request with the client ID and environment filled in. It only ever
 shows identifiers and placeholders, never a key. The request is documented in
-[Validating a key](/docs/api/validate).
+[Validating a key](/api/validate).

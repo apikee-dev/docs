@@ -36,7 +36,7 @@ provider's built-in pooler, lets hundreds of app connections share a few databas
 
 ## Request logs
 
-Every server-side check writes a log entry, and [rate limits](/docs/platform/analytics#rate-limit-accounting)
+Every server-side check writes a log entry, and [rate limits](/platform/analytics#rate-limit-accounting)
 are counted from those entries across hour, day, week and month windows.
 
 - Set a retention period, for example with a TTL index on the log timestamp. Keep at least

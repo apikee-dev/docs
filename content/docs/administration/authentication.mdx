@@ -14,7 +14,7 @@ Configured in **Admin → Settings → Authentication**, or by environment varia
 
 ### Email codes
 
-With [SMTP configured](/docs/getting-started/configuration#email), users sign in
+With [SMTP configured](/getting-started/configuration#email), users sign in
 with a one-time code sent to their address. This is the baseline and needs no
 external provider.
 
@@ -74,18 +74,18 @@ credential while carrying another.
 workspace, not globally. API-key callers are already scoped to the team owning the
 key's client and do not need it.
 
-See the [REST API](/docs/api).
+See the [REST API](/api).
 
 ## Instance administrators
 
 An admin flag on a user account grants `/admin` — instance-wide settings for email,
-storage, sign-in, [AI](/docs/platform/ai) and licensing.
+storage, sign-in, [AI](/platform/ai) and licensing.
 
-This is separate from [workspace roles](/docs/administration/teams). Owning a
+This is separate from [workspace roles](/administration/teams). Owning a
 workspace does not make you an instance admin, and an instance admin is not
 automatically a member of every workspace.
 
-The account that runs [first-run setup](/docs/administration/setup) becomes the
+The account that runs [first-run setup](/administration/setup) becomes the
 first administrator. `ADMIN_EMAIL` and `ADMIN_PASSWORD` seed one before that.
 
 <Callout type="warn">

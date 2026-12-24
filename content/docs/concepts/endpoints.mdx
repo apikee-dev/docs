@@ -5,11 +5,11 @@ icon: Route
 ---
 
 An endpoint is a record of one route in one environment — `GET /v1/users`. It is
-what your [generated docs](/docs/platform/openapi), the developer portal and the
+what your [generated docs](/platform/openapi), the developer portal and the
 per-route usage breakdown are built from.
 
 Endpoints are descriptive, not enforcing. Registering a route does not restrict
-anything; [scopes](/docs/concepts/scopes) do that in your code.
+anything; [scopes](/concepts/scopes) do that in your code.
 
 ## Auto-registration
 
@@ -28,7 +28,7 @@ needs.
 
 ## Describing a route
 
-Supplying the rest is what makes your docs and the [AI assistant](/docs/platform/ai)
+Supplying the rest is what makes your docs and the [AI assistant](/platform/ai)
 accurate rather than merely complete. Call it once at startup, next to your route
 definitions.
 
@@ -107,10 +107,10 @@ one record:
 
 ## Managing them by hand
 
-Everything above is also available over [REST](/docs/api/endpoints) and in the
+Everything above is also available over [REST](/api/endpoints) and in the
 dashboard, where you can bulk-import from an OpenAPI document or paste routes in.
 
 <Cards>
-  <Card icon="Route" title="Endpoint REST API" href="/docs/api/endpoints" description="List, create, update, delete." />
-  <Card icon="Spec" title="Generated docs" href="/docs/platform/openapi" description="What the registry produces." />
+  <Card icon="Route" title="Endpoint REST API" href="/api/endpoints" description="List, create, update, delete." />
+  <Card icon="Spec" title="Generated docs" href="/platform/openapi" description="What the registry produces." />
 </Cards>

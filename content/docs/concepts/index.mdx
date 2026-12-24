@@ -19,14 +19,14 @@ Workspace              acme
 
 | Object | What it is |
 | --- | --- |
-| [Workspace](/docs/concepts/workspaces) | An organisation. Holds people, teams and projects. |
-| [Project](/docs/concepts/workspaces) | One API. Owns its environments. |
+| [Workspace](/concepts/workspaces) | An organisation. Holds people, teams and projects. |
+| [Project](/concepts/workspaces) | One API. Owns its environments. |
 | Environment | `production`, `staging`, … Everything below is scoped to one. |
-| [Client](/docs/concepts/clients) | A consumer of your API. Holds keys. |
-| [Key](/docs/concepts/keys) | The credential. Self-contained and signed. |
+| [Client](/concepts/clients) | A consumer of your API. Holds keys. |
+| [Key](/concepts/keys) | The credential. Self-contained and signed. |
 
-Two supporting objects hang off an environment: [endpoints](/docs/concepts/endpoints),
-which describe your routes, and [templates](/docs/concepts/clients#templates), which
+Two supporting objects hang off an environment: [endpoints](/concepts/endpoints),
+which describe your routes, and [templates](/concepts/clients#templates), which
 carry reusable rate limits.
 
 ## Addressing
@@ -58,7 +58,7 @@ reaches your handler or the platform.
 **3. In server mode, the SDK also reports to the platform** — asynchronously, so it
 does not sit in your response path. That is what produces revocation checks, usage
 counts, IP allow-listing and rate limits. The platform runs
-[eight checks, cheapest first](/docs/api/validate), and logs every outcome.
+[eight checks, cheapest first](/api/validate), and logs every outcome.
 
 The important property: the expensive, centralised work is additive. If the platform
 is unreachable and you have `failOpen` set, your API still serves traffic on the
@@ -83,8 +83,8 @@ Because these are signed, they cannot be edited after issuance — which is also
 widen access, issue a new key.
 
 <Cards>
-  <Card icon="Key" title="Keys" href="/docs/concepts/keys" description="Anatomy, verification order, rotation." />
-  <Card icon="Shield" title="Scopes" href="/docs/concepts/scopes" description="Naming and enforcement." />
-  <Card icon="Clients" title="Clients & templates" href="/docs/concepts/clients" description="Consumers, rate limits, IP rules." />
-  <Card icon="Route" title="Endpoints" href="/docs/concepts/endpoints" description="Route registry and auto-discovery." />
+  <Card icon="Key" title="Keys" href="/concepts/keys" description="Anatomy, verification order, rotation." />
+  <Card icon="Shield" title="Scopes" href="/concepts/scopes" description="Naming and enforcement." />
+  <Card icon="Clients" title="Clients & templates" href="/concepts/clients" description="Consumers, rate limits, IP rules." />
+  <Card icon="Route" title="Endpoints" href="/concepts/endpoints" description="Route registry and auto-discovery." />
 </Cards>

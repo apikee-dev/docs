@@ -94,8 +94,8 @@ Pass the same values to `verify:build` that you built with. That syntax is for P
 PowerShell set `$env:NEXT_PUBLIC_SITE_ORIGIN` and `$env:NEXT_PUBLIC_BASE_PATH` first. In Git Bash
 on Windows, also set `MSYS_NO_PATHCONV=1`, or Git Bash rewrites `/docs` into a Windows path.
 
-With a base path, page URLs are `<base path>/docs/...`, because the documentation itself lives
-under `/docs` in the app.
+Pages live at the root of the app, so with a base path of `/docs` the URLs are `/docs/<page>/`,
+for example `/docs/getting-started/quickstart/`. The home page is `/`, the overview `/overview/`.
 
 ## Deploy to GitHub Pages
 

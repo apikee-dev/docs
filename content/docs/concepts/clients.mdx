@@ -8,7 +8,7 @@ A **client** is a consumer of your API — a customer, a partner integration, an
 internal service, a device. Keys belong to a client, so revoking the client revokes
 everything it holds, and usage rolls up per client rather than per opaque key.
 
-Clients live inside one [environment](/docs/concepts/workspaces). A client in
+Clients live inside one [environment](/concepts/workspaces). A client in
 `staging` is a different object from one in `production`.
 
 ## Types
@@ -48,7 +48,7 @@ IPv6:
 ```
 
 An empty list means no restriction. A non-empty list is enforced as check 6 during
-[validation](/docs/api/validate) and fails closed — a request from outside the list
+[validation](/api/validate) and fails closed — a request from outside the list
 is `403`, and a malformed rule never silently widens access.
 
 ## Templates
@@ -94,7 +94,7 @@ Use it to hold your own identifiers so you do not need a mapping table:
 <Callout type="warn">
   Metadata is not a secret store. It is returned by the API, shown in the dashboard,
   and — unless you leave redaction at its default — visible to the
-  [AI assistant](/docs/platform/ai). Do not put credentials in it.
+  [AI assistant](/platform/ai). Do not put credentials in it.
 </Callout>
 
 ## Lifecycle
@@ -105,10 +105,10 @@ Use it to hold your own identifiers so you do not need a mapping table:
 | Delete a client | Keys go with it |
 | Revoke one key | Only that key stops working |
 
-Revocation is immediate in server mode. In [local mode](/docs/sdks) there is no
+Revocation is immediate in server mode. In [local mode](/sdks) there is no
 central record to revoke against — which is the main reason to connect the platform.
 
 <Cards>
-  <Card icon="Clients" title="Client REST API" href="/docs/api/clients" description="Create, update, delete, list." />
-  <Card icon="Verified" title="Validation flow" href="/docs/api/validate" description="All eight checks in order." />
+  <Card icon="Clients" title="Client REST API" href="/api/clients" description="Create, update, delete, list." />
+  <Card icon="Verified" title="Validation flow" href="/api/validate" description="All eight checks in order." />
 </Cards>

@@ -44,7 +44,7 @@ Nothing leaves your process. A key is signed claims, so there is nothing to look
 **Server mode** (set `APIKEE_BASE_URL` and `APIKEE_SERVER_KEY`). The local check still runs
 first, so forged and expired keys never reach the network. On top of it the SDKs talk to the
 platform in the background: they register the endpoints your API serves and create a client
-when you issue a key. The platform's [validation endpoint](/docs/api/validate) runs the
+when you issue a key. The platform's [validation endpoint](/api/validate) runs the
 checks that need shared state (revocation, client status, IP allow-list, request signature,
 rate limits) and writes the request log.
 
@@ -70,7 +70,7 @@ server-side check: POST /api/v1/client/{id}
   validation endpoint on each request. Per-request revocation, logs, allow-lists and rate limits
   apply where your code calls the SDK's server client (`validate()` in Node, Python and Java,
   `ValidateAsync()` in .NET). Wiring that call into the middlewares, with a short cache so the
-  hot path stays fast, is the next step on the roadmap described in [Scaling](/docs/architecture/scaling).
+  hot path stays fast, is the next step on the roadmap described in [Scaling](/architecture/scaling).
 </Callout>
 
 ## Design decisions
@@ -88,7 +88,7 @@ server-side check: POST /api/v1/client/{id}
 ## Where to go next
 
 <Cards>
-  <Card icon="Server" title="Hosting" href="/docs/architecture/hosting" description="Where each service runs, from one VM to a multi-region setup." />
-  <Card icon="Analytics" title="Scaling" href="/docs/architecture/scaling" description="What grows first, how to scale it, and which extra services are worth it." />
-  <Card icon="Terminal" title="Tutorial" href="/docs/learn/space-cantina" description="Learn the key model hands-on in 20 minutes." />
+  <Card icon="Server" title="Hosting" href="/architecture/hosting" description="Where each service runs, from one VM to a multi-region setup." />
+  <Card icon="Analytics" title="Scaling" href="/architecture/scaling" description="What grows first, how to scale it, and which extra services are worth it." />
+  <Card icon="Terminal" title="Tutorial" href="/learn/space-cantina" description="Learn the key model hands-on in 20 minutes." />
 </Cards>

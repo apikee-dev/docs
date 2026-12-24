@@ -17,7 +17,7 @@ the right place for values you want baked into a deployment.
 | --- | --- | --- |
 | `APIKEE_SECRET` | — | **Required.** 32-byte hex (`openssl rand -hex 32`). Signs every key. |
 | `APP_URL` | — | Public HTTPS address. OAuth callbacks and emailed links are built from it. |
-| `AUTH_TRUSTED_ORIGINS` | — | Extra origins allowed to sign in with a session cookie, comma-separated exact `http(s)` origins. Set it to the [web dashboard](/docs/apps/web-dashboard)'s address when it runs on its own origin. Invalid entries are ignored with a warning. |
+| `AUTH_TRUSTED_ORIGINS` | — | Extra origins allowed to sign in with a session cookie, comma-separated exact `http(s)` origins. Set it to the [web dashboard](/apps/web-dashboard)'s address when it runs on its own origin. Invalid entries are ignored with a warning. |
 | `APP_NAME` | `Apikee` | Shown in the UI and in emails. |
 | `PORT` | `4321` | Host port published by Compose. |
 | `NODE_ENV` | `production` | |
@@ -51,13 +51,13 @@ Optional. Defaults shown.
 | Variable | Notes |
 | --- | --- |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Seeds the first admin account. |
-| `SETUP_COMPLETE` | Set once the [setup wizard](/docs/administration/setup) has run. |
+| `SETUP_COMPLETE` | Set once the [setup wizard](/administration/setup) has run. |
 | `ALLOW_SIGNUPS` | `false` by default — an open instance is rarely what you want. |
 
 ## Email
 
 Needed for invitations, one-time codes and notifications. See
-[Authentication](/docs/administration/authentication).
+[Authentication](/administration/authentication).
 
 | Variable | Default |
 | --- | --- |
@@ -80,7 +80,7 @@ Callback URLs are `{APP_URL}/api/auth/callback/{provider}`.
 
 ## AI assistant
 
-Optional and free. Full detail in [AI assistant](/docs/platform/ai).
+Optional and free. Full detail in [AI assistant](/platform/ai).
 
 | Variable | Notes |
 | --- | --- |

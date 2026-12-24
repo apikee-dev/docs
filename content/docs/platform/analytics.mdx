@@ -14,7 +14,7 @@ per-client usage and the rate-limit counters are built from.
 | --- | --- |
 | Which key and client | By id, never the raw key |
 | Which endpoint | `METHOD:::/path` |
-| Outcome | Accepted, or which of the [eight checks](/docs/api/validate) failed |
+| Outcome | Accepted, or which of the [eight checks](/api/validate) failed |
 | Status and duration | |
 | Caller IP and headers | Credential headers redacted |
 | Optional payload | Only what your SDK chooses to send |
@@ -46,11 +46,11 @@ curl "https://apikee.example.com/api/v1/project/payments-api-production/logs" \
   -H "x-api-key: apikee_..."
 ```
 
-See [Projects](/docs/api/projects).
+See [Projects](/api/projects).
 
 ## Rate-limit accounting
 
-[Template limits](/docs/concepts/clients#templates) are evaluated against these same
+[Template limits](/concepts/clients#templates) are evaluated against these same
 records across four independent windows — hour, day, week, month. A throttled caller
 receives `429` with a `Retry-After` header.
 
@@ -66,6 +66,6 @@ unaffected either way.
 
 <Callout type="info">
   Asking questions of this data in plain language is what the
-  [AI assistant](/docs/platform/ai) is for — "which endpoints errored in the last
+  [AI assistant](/platform/ai) is for — "which endpoints errored in the last
   24 hours?" reads the same records.
 </Callout>

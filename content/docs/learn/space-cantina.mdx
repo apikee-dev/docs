@@ -139,7 +139,7 @@ curl -X POST localhost:3000/kitchen/close -H "x-api-key: $CAPTAIN_KEY"
 
 Notice the two different status codes. `401` means "I don't know who you are".
 `403` means "I know exactly who you are, and the answer is no". See
-[Scopes](/docs/concepts/scopes) for naming patterns.
+[Scopes](/concepts/scopes) for naming patterns.
 
 ## 6. Try to cheat (it won't work)
 
@@ -210,7 +210,7 @@ Local mode has one honest limit: it can't **revoke** a key before it expires, co
 requests or show you who is calling. That's what the platform adds.
 
 <Cards>
-  <Card icon="Server" title="Run the platform" href="/docs/getting-started/self-hosting" description="Revocation, logs, rate limits and a developer portal." />
-  <Card icon="Route" title="How Apikee is built" href="/docs/architecture" description="The components, where to host them and how they scale." />
-  <Card icon="Policy" title="Security model" href="/docs/security/overview" description="What local verification guarantees, and what it doesn't." />
+  <Card icon="Server" title="Run the platform" href="/getting-started/self-hosting" description="Revocation, logs, rate limits and a developer portal." />
+  <Card icon="Route" title="How Apikee is built" href="/architecture" description="The components, where to host them and how they scale." />
+  <Card icon="Policy" title="Security model" href="/security/overview" description="What local verification guarantees, and what it doesn't." />
 </Cards>

@@ -19,9 +19,9 @@ mkdirSync(OUT, { recursive: true });
 
 const shots = [
   { name: 'home', path: '/', scheme: 'light', viewport: { width: 1280, height: 800 } },
-  { name: 'quickstart', path: '/docs/getting-started/quickstart/', scheme: 'light', viewport: { width: 1280, height: 800 } },
-  { name: 'architecture', path: '/docs/architecture/', scheme: 'dark', viewport: { width: 1280, height: 800 } },
-  { name: 'tutorial-mobile', path: '/docs/learn/space-cantina/', scheme: 'light', viewport: { width: 390, height: 844 } },
+  { name: 'quickstart', path: '/getting-started/quickstart/', scheme: 'light', viewport: { width: 1280, height: 800 } },
+  { name: 'architecture', path: '/architecture/', scheme: 'dark', viewport: { width: 1280, height: 800 } },
+  { name: 'tutorial-mobile', path: '/learn/space-cantina/', scheme: 'light', viewport: { width: 390, height: 844 } },
 ];
 
 const browser = await chromium.launch();

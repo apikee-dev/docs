@@ -25,7 +25,7 @@ is about the platform around it.
 ## Start: one VM
 
 Good for teams, side projects and most single-company installs. One virtual machine
-(2 vCPU and 4 GB RAM is a comfortable start) runs the [Docker Compose stack](/docs/getting-started/self-hosting).
+(2 vCPU and 4 GB RAM is a comfortable start) runs the [Docker Compose stack](/getting-started/self-hosting).
 
 ```text
               Internet (HTTPS)
@@ -64,7 +64,7 @@ server disposable.
 - Use managed PostgreSQL with point-in-time recovery. It holds keys, clients and settings,
   so it's the one store you can't rebuild.
 - Use managed MongoDB for request logs and set a retention period that matches your
-  obligations (see [Analytics](/docs/platform/analytics#retention)).
+  obligations (see [Analytics](/platform/analytics#retention)).
 - Pin image versions (`ghcr.io/apikee-dev/apikee:X.Y.Z`) so a redeploy never upgrades by surprise.
 
 ## Large: highly available
@@ -72,7 +72,7 @@ server disposable.
 For high request volumes or strict uptime targets:
 
 - Replicas in at least two zones behind the load balancer, autoscaled on CPU and request latency.
-- PostgreSQL in multi-zone mode with a connection pooler in front (see [Scaling](/docs/architecture/scaling#postgresql-connections)).
+- PostgreSQL in multi-zone mode with a connection pooler in front (see [Scaling](/architecture/scaling#postgresql-connections)).
 - MongoDB as a replica set, with logs partitioned or expired by time.
 - A CDN in front of the dashboard's static assets and the docs site.
 - Secrets (`APIKEE_SECRET`, database passwords, SMTP and OAuth credentials) in your cloud's

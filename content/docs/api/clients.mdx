@@ -6,7 +6,7 @@ icon: Clients
 
 Base path `/api/v1/client`. Every route takes `project_env` as a query parameter.
 
-See [Clients & templates](/docs/concepts/clients) for the concepts.
+See [Clients & templates](/concepts/clients) for the concepts.
 
 ## List clients
 
@@ -95,7 +95,7 @@ What can change on an existing key:
 | Secret, scopes, environment | Never — they are signed. Issue a new key |
 
 Disabling a client makes every key it holds fail at
-[check 5](/docs/api/validate) with `403`.
+[check 5](/api/validate) with `403`.
 
 ## Delete a client
 
@@ -111,7 +111,7 @@ Removes the client and its keys. Immediate in server mode.
 GET /api/v1/client/templates?project_env=payments-api-production
 ```
 
-Returns the [rate-limit templates](/docs/concepts/clients#templates) available in
+Returns the [rate-limit templates](/concepts/clients#templates) available in
 this environment, with their hour, day, week and month limits.
 
 ## Validate a key
@@ -120,4 +120,4 @@ this environment, with their hour, day, week and month limits.
 POST /api/v1/client/{client_uuid}?project_env=…&method_path=…
 ```
 
-Documented separately — see [Validating a key](/docs/api/validate).
+Documented separately — see [Validating a key](/api/validate).

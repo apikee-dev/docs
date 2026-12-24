@@ -20,7 +20,7 @@ the roadmap.
 
 - **Format.** `apikee_<payload>.<signature>`: base62 JSON claims (key id, tenant,
   scopes, environment, expiry, optional key-ring id) and an HMAC-SHA256 signature.
-  See [Keys](/docs/concepts/keys#anatomy).
+  See [Keys](/concepts/keys#anatomy).
 - **Strict parsing.** All four SDKs compare signatures in constant time, reject
   non-canonical encodings (so one key has exactly one spelling and one hash), cap
   keys at 8 KiB, and type-check every claim. A shared set of conformance vectors
@@ -29,7 +29,7 @@ the roadmap.
   key is shown once, when it is created.
 - **Rotation.** Key rings (`kid:secret`) let you add a new signing secret, move new
   keys to it, and retire the old one without downtime.
-  See [Rotating the signing secret](/docs/concepts/keys#rotating-the-signing-secret).
+  See [Rotating the signing secret](/concepts/keys#rotating-the-signing-secret).
 
 ## Revocation
 
@@ -51,7 +51,7 @@ Every validation through the server runs, in order: timestamp sanity, key format
 and signature, key exists and is enabled and unexpired, claims match the stored key
 and the key belongs to this client, client is active, caller IP is allowed, request
 signature (when configured), then rate limits. Rate limiting is last, so invalid
-keys cannot drain a tenant's quota. Details: [Validating a key](/docs/api/validate).
+keys cannot drain a tenant's quota. Details: [Validating a key](/api/validate).
 
 ## Sessions and accounts
 
@@ -59,7 +59,7 @@ keys cannot drain a tenant's quota. Details: [Validating a key](/docs/api/valida
   sign-in and SSO are optional.
 - The web dashboard and console use an HttpOnly session cookie. Native apps use a
   bearer session token stored in the operating system's credential store. See
-  [Apps → Security at a glance](/docs/apps#security-at-a-glance).
+  [Apps → Security at a glance](/apps#security-at-a-glance).
 - Sign-in and other state-changing auth requests made with a session cookie must
   come from the server's own origin (`APP_URL`) or one listed in
   `AUTH_TRUSTED_ORIGINS`.
@@ -78,7 +78,7 @@ your other request headers.
 `apikee scan` finds leaked credentials in code, git history and build output,
 locally. Findings carry a keyed fingerprint, never the secret, and nothing is
 uploaded. It reports; it never revokes or rotates third-party credentials. See
-[Secret scanning](/docs/security/secret-scanning).
+[Secret scanning](/security/secret-scanning).
 
 ## Known limitations
 
@@ -96,4 +96,4 @@ These are open issues from the project's own security review. Plan around them.
 
 ## Reporting a vulnerability
 
-Please report privately. See [Report a vulnerability](/docs/security/reporting).
+Please report privately. See [Report a vulnerability](/security/reporting).

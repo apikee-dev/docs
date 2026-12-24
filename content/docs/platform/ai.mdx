@@ -50,7 +50,7 @@ Then in **Admin → Settings → AI**:
 Same panel, three fields: provider, API key, model. The key is never returned to
 the browser — the form shows a mask once it is set. It is stored unencrypted in the
 server's database, so restrict who can read the database and its backups (see
-[known limitations](/docs/security/overview#known-limitations)).
+[known limitations](/security/overview#known-limitations)).
 
 Or configure it before first boot:
 
@@ -64,12 +64,12 @@ AI_API_KEY=sk-...
 
 Values saved in the settings UI take precedence over the environment, so an operator
 can change providers without a redeploy. Full list in
-[Configuration](/docs/getting-started/configuration#ai-assistant).
+[Configuration](/getting-started/configuration#ai-assistant).
 
 ## What the model is allowed to see
 
 The assistant is grounded in the page you are looking at — your
-[endpoints](/docs/concepts/endpoints), [clients](/docs/concepts/clients), scopes and
+[endpoints](/concepts/endpoints), [clients](/concepts/clients), scopes and
 traffic — so it answers about *your* API instead of guessing. All of that passes
 through a redaction step first.
 
@@ -100,7 +100,7 @@ Two further guarantees:
 
 - *"Which endpoints have no scopes declared?"*
 - *"Which endpoints errored in the last 24 hours?"* — reads the same
-  [request logs](/docs/platform/analytics) you can browse by hand.
+  [request logs](/platform/analytics) you can browse by hand.
 - *"Import these routes"* — paste an OpenAPI document or describe them informally,
   and it stages them for confirmation.
 - *"What should this endpoint's description say?"*
@@ -158,7 +158,7 @@ server.EnsureEndpointAsync("GET", "/v1/users", new EndpointMetadata
 
 The SDKs never talk to a model themselves and take on no AI dependency — they only
 describe your API to your own instance, which is the thing holding the connection.
-See [Endpoints](/docs/concepts/endpoints).
+See [Endpoints](/concepts/endpoints).
 
 ## Troubleshooting
 

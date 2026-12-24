@@ -9,8 +9,8 @@ by hand and mailing them around, you point consumers at a page where they can re
 the docs, see their own usage, and manage their own credentials.
 
 It lives at the **Developer** tab of an environment and is built from objects you
-already have — [endpoints](/docs/concepts/endpoints) become the reference,
-[clients](/docs/concepts/clients) become accounts, [templates](/docs/concepts/clients#templates)
+already have — [endpoints](/concepts/endpoints) become the reference,
+[clients](/concepts/clients) become accounts, [templates](/concepts/clients#templates)
 become tiers.
 
 ## What a consumer can do
@@ -36,7 +36,7 @@ A consumer only ever sees their own client. There is no cross-tenant visibility.
 
 Key rotation is the common case. A consumer who can rotate a leaked key at 2am
 without reaching you is both better for them and less work for you — and because
-[revocation is immediate](/docs/concepts/keys) in server mode, the old key stops
+[revocation is immediate](/concepts/keys) in server mode, the old key stops
 working the moment they press the button.
 
 ## Request logs
@@ -44,11 +44,11 @@ working the moment they press the button.
 The same tab carries the request log viewer and inspector: every validation attempt,
 accepted or rejected, with credentials redacted. Useful when a consumer says "it
 returns 403 and I don't know why" — the log names which of the
-[eight checks](/docs/api/validate) failed.
+[eight checks](/api/validate) failed.
 
-See [Analytics & logs](/docs/platform/analytics).
+See [Analytics & logs](/platform/analytics).
 
 <Cards>
-  <Card icon="Spec" title="Generated docs" href="/docs/platform/openapi" description="Where the reference comes from." />
-  <Card icon="Clients" title="Clients & templates" href="/docs/concepts/clients" description="Tiers and limits." />
+  <Card icon="Spec" title="Generated docs" href="/platform/openapi" description="Where the reference comes from." />
+  <Card icon="Clients" title="Clients & templates" href="/concepts/clients" description="Tiers and limits." />
 </Cards>

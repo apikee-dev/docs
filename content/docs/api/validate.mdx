@@ -35,7 +35,7 @@ what it does explains every `401`, `403` and `429` your consumers see.
 ## The eight checks
 
 They run cheapest-first and stop at the first failure. Every outcome — accepted or
-rejected — is written to the [request log](/docs/platform/analytics) with
+rejected — is written to the [request log](/platform/analytics) with
 credentials redacted.
 
 | # | Check | Failure |
@@ -47,7 +47,7 @@ credentials redacted.
 | 5 | Owning client is active | `403` |
 | 6 | Caller IP is in the client's allow-list | `403` |
 | 7 | Request signature, when the environment has a public key | `401` |
-| 8 | [Template rate limits](/docs/concepts/clients#templates) | `429` + `Retry-After` |
+| 8 | [Template rate limits](/concepts/clients#templates) | `429` + `Retry-After` |
 
 Steps 1–2 are exactly what your SDK already did locally, repeated because the
 platform does not trust the caller's word for it. Steps 3 onward are the things
@@ -74,7 +74,7 @@ environment. The SDK then signs
 with the matching private key and sends it as `x-apikee-signature` (base64url).
 Signed requests are additionally held to a **five-minute replay window**.
 
-Configure the key with [`setPublicKey`](/docs/api/projects). In the SDKs, supply
+Configure the key with [`setPublicKey`](/api/projects). In the SDKs, supply
 `privateKey`.
 
 ## Doing it yourself

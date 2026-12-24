@@ -37,7 +37,7 @@ docker compose up -d
 ```
 
 The app comes up on port `4321` (override with `PORT`) and walks you through
-[first-run setup](/docs/administration/setup) on first visit. Migrations run
+[first-run setup](/administration/setup) on first visit. Migrations run
 automatically at startup under a Postgres advisory lock, so multiple replicas can
 boot at once safely.
 
@@ -91,7 +91,7 @@ provenance. Pin a version for production so a redeploy never silently upgrades y
 
 ## Add the web dashboard
 
-The optional [web dashboard](/docs/apps/web-dashboard) is a separate container
+The optional [web dashboard](/apps/web-dashboard) is a separate container
 (`ghcr.io/apikee-dev/apikee-web`) that proxies `/api` to the server. Add its public
 address to the server's `AUTH_TRUSTED_ORIGINS`.
 
@@ -123,7 +123,7 @@ docker compose up -d
 - **Protect the database.** System settings (SMTP, OAuth, AI provider credentials)
   are stored unencrypted in PostgreSQL. Restrict access and encrypt disks and
   backups.
-- **Read the [security model](/docs/security/overview)**, especially the known
+- **Read the [security model](/security/overview)**, especially the known
   limitations.
 
 ## Next
@@ -131,12 +131,12 @@ docker compose up -d
 <Cards>
   <Card icon="Tune"
     title="Configuration reference"
-    href="/docs/getting-started/configuration"
+    href="/getting-started/configuration"
     description="Every environment variable."
   />
   <Card icon="Checklist"
     title="First-run setup"
-    href="/docs/administration/setup"
+    href="/administration/setup"
     description="Domain, workspace, email, sign-in, AI."
   />
 </Cards>

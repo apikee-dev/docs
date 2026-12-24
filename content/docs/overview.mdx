@@ -24,40 +24,40 @@ keeps serving.
 scopes, read request logs, and hand developers a self-service portal. Your
 infrastructure, your database.
 
-**Apps for everyday work.** A small [web dashboard](/docs/apps/web-dashboard) and
-native apps for [Windows, macOS](/docs/apps/desktop), [Android and iOS](/docs/apps/mobile)
+**Apps for everyday work.** A small [web dashboard](/apps/web-dashboard) and
+native apps for [Windows, macOS](/apps/desktop), [Android and iOS](/apps/mobile)
 to check an environment, issue and disable keys and spot risky ones, with the
 session locked behind the device's own authentication.
 
 <Cards>
   <Card icon="Bolt"
     title="Quickstart"
-    href="/docs/getting-started/quickstart"
+    href="/getting-started/quickstart"
     description="A protected endpoint in about two minutes."
   />
   <Card icon="Server"
     title="Self-hosting"
-    href="/docs/getting-started/self-hosting"
+    href="/getting-started/self-hosting"
     description="Docker Compose, one-line installer, or your own orchestrator."
   />
   <Card icon="Concepts"
     title="How it fits together"
-    href="/docs/concepts"
+    href="/concepts"
     description="Workspaces, projects, environments, clients, keys."
   />
   <Card icon="Api"
     title="REST API"
-    href="/docs/api"
+    href="/api"
     description="Everything the dashboard does, over HTTP."
   />
   <Card icon="Apps"
     title="Apps"
-    href="/docs/apps"
+    href="/apps"
     description="Web dashboard plus Windows, macOS, Android and iOS."
   />
   <Card icon="Policy"
     title="Security model"
-    href="/docs/security/overview"
+    href="/security/overview"
     description="What is enforced, where it stops, and what to do."
   />
 </Cards>
@@ -66,10 +66,10 @@ session locked behind the device's own authentication.
 
 | Language | Install | Frameworks |
 | --- | --- | --- |
-| [Python](/docs/sdks/python) | `pip install apikee` | FastAPI · Flask · any ASGI |
-| [Node.js](/docs/sdks/node) | `npm install apikee` | Express · Fastify · Hono |
-| [Java](/docs/sdks/java) | `dev.apikee:apikee-spring` | Spring Boot |
-| [.NET](/docs/sdks/dotnet) | `dotnet add package Apikee` | ASP.NET Core |
+| [Python](/sdks/python) | `pip install apikee` | FastAPI · Flask · any ASGI |
+| [Node.js](/sdks/node) | `npm install apikee` | Express · Fastify · Hono |
+| [Java](/sdks/java) | `dev.apikee:apikee-spring` | Spring Boot |
+| [.NET](/sdks/dotnet) | `dotnet add package Apikee` | ASP.NET Core |
 
 All four verify keys the same way and are interchangeable — a key issued for one
 service verifies in a service written in another language, as long as they share a
@@ -98,8 +98,8 @@ per-key usage logs, IP allow-lists, rate limits and auto-generated docs.
 
 | | |
 | --- | --- |
-| Source | [github.com/apikee-dev](https://github.com/apikee-dev) · [how the repositories fit](/docs/open-source) |
+| Source | [github.com/apikee-dev](https://github.com/apikee-dev) · [how the repositories fit](/open-source) |
 | Server image | [`ghcr.io/apikee-dev/apikee`](https://github.com/apikee-dev/apikee/pkgs/container/apikee) or [`usmhic/apikee`](https://hub.docker.com/r/usmhic/apikee) on Docker Hub |
-| Apps | [Web dashboard image and Windows, macOS, Android and iOS apps](/docs/apps) |
-| Security | [Security model](/docs/security/overview) · [report a vulnerability](/docs/security/reporting) |
+| Apps | [Web dashboard image and Windows, macOS, Android and iOS apps](/apps) |
+| Security | [Security model](/security/overview) · [report a vulnerability](/security/reporting) |
 | Licence | MIT, every component |

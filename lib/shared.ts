@@ -1,7 +1,7 @@
 export const appName = 'Apikee';
 export const siteName = 'Apikee Documentation';
 export const appDescription = 'Build with Apikee: API key authentication, scoped access, SDK integration, self-hosting, and API management guides for your services.';
-export const docsRoute = '/docs';
+export const docsRoute = '/';
 export const docsImageRoute = '/og/docs';
 export const docsContentRoute = '/llms.mdx/docs';
 

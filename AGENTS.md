@@ -49,7 +49,7 @@ docs/images/        README screenshots
   and an `icon` from `lib/icons.tsx`. Add new pages to the folder's `meta.json`.
 - **Code samples must run.** Test them against the current SDK release. Node's
   `apikee.create(tenant, options)` is async: always `await` it.
-- **Links**: internal links are absolute (`/docs/concepts/keys`) and are checked by
+- **Links**: internal links are absolute from the site root (`/concepts/keys`, not `/docs/concepts/keys`) and are checked by
   `verify:build`, anchors included.
 - **No real credentials.** Use placeholders such as `<your-api-key>` or `apikee_…`.
 - **Security pages.** If a change affects what Apikee protects, update

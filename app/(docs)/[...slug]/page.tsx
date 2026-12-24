@@ -15,7 +15,7 @@ import { gitConfig, pageUrl, siteName, withBasePath } from '@/lib/shared';
 import { pageMetadata } from '@/lib/seo';
 import { StructuredData } from '@/components/structured-data';
 
-export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
+export default async function Page(props: PageProps<'/[...slug]'>) {
   const params = await props.params;
   const page = source.getPage(params.slug);
   if (!page) notFound();
@@ -23,7 +23,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   const MDX = page.data.body;
   const markdownUrl = withBasePath(getPageMarkdownUrl(page).url);
   const breadcrumbs = [{ '@type': 'ListItem', position: 1, name: siteName, item: pageUrl('/') }];
-  if (page.slugs.length > 0) breadcrumbs.push({ '@type': 'ListItem', position: 2, name: 'Documentation', item: pageUrl('/docs') });
+  if (page.slugs.length > 0) breadcrumbs.push({ '@type': 'ListItem', position: 2, name: 'Documentation', item: pageUrl('/overview') });
   for (let length = 1; length < page.slugs.length; length++) {
     const parent = source.getPage(page.slugs.slice(0, length));
     if (parent) breadcrumbs.push({ '@type': 'ListItem', position: breadcrumbs.length + 1, name: parent.data.title, item: pageUrl(parent.url) });
@@ -64,7 +64,7 @@ export async function generateStaticParams() {
   return source.generateParams();
 }
 
-export async function generateMetadata(props: PageProps<'/docs/[[...slug]]'>): Promise<Metadata> {
+export async function generateMetadata(props: PageProps<'/[...slug]'>): Promise<Metadata> {
   const params = await props.params;
   const page = source.getPage(params.slug);
   if (!page) notFound();

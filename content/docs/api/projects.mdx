@@ -6,7 +6,7 @@ icon: Project
 
 Base path `/api/v1/project`.
 
-See [Workspaces & projects](/docs/concepts/workspaces) for the concepts.
+See [Workspaces & projects](/concepts/workspaces) for the concepts.
 
 ## List projects
 
@@ -69,15 +69,15 @@ GET /api/v1/project/{project_env}/logs
 ```
 
 Every validation attempt, accepted or rejected, with credentials redacted. Each
-entry names which of the [eight checks](/docs/api/validate) failed, which is what
+entry names which of the [eight checks](/api/validate) failed, which is what
 makes it useful for answering "why is this consumer getting 403?".
 
-Supports pagination. See [Analytics & logs](/docs/platform/analytics).
+Supports pagination. See [Analytics & logs](/platform/analytics).
 
 ## Request signing keys
 
 An environment can carry a PEM public key, which turns on
-[request signing](/docs/api/validate#request-signing): the SDK must then sign each
+[request signing](/api/validate#request-signing): the SDK must then sign each
 validation call with the matching private key, and signed requests are held to a
 five-minute replay window.
 

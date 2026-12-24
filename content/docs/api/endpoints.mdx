@@ -6,7 +6,7 @@ icon: Route
 
 Base path `/api/v1/endpoint`. Every route takes `project_env` as a query parameter.
 
-In server mode the [SDKs populate this automatically](/docs/concepts/endpoints) —
+In server mode the [SDKs populate this automatically](/concepts/endpoints) —
 these routes are for bulk import, corrections, and anything you prefer to declare
 rather than discover.
 
@@ -96,7 +96,7 @@ DELETE /api/v1/endpoint/{method_path}?project_env=…
 ```
 
 Removes the record and its place in the generated docs. Historical
-[request logs](/docs/platform/analytics) are unaffected.
+[request logs](/platform/analytics) are unaffected.
 
 <Callout type="info">
   With `autoRegisterEndpoints` left on, a deleted route reappears the next time the

@@ -4,19 +4,19 @@ description: A reference that is generated from your running code instead of mai
 icon: Spec
 ---
 
-Apikee builds your API reference from the [endpoint registry](/docs/concepts/endpoints),
+Apikee builds your API reference from the [endpoint registry](/concepts/endpoints),
 which the SDKs populate as your service runs. There is no YAML file to keep in sync
 and no step where the docs quietly drift from reality.
 
 ## How it works
 
 1. Your SDK registers each route the first time it sees traffic — method and path.
-2. You optionally [describe](/docs/concepts/endpoints#describing-a-route) each route
+2. You optionally [describe](/concepts/endpoints#describing-a-route) each route
    once at startup: a sentence, the scopes it needs, tags, request and response
    shapes.
 3. The platform regenerates the document whenever the registry changes and stores it
    in object storage (MinIO).
-4. It is served in the dashboard, in the [developer portal](/docs/platform/developer-portal),
+4. It is served in the dashboard, in the [developer portal](/platform/developer-portal),
    and as a downloadable OpenAPI document.
 
 Because step 1 is automatic, a route that exists gets documented whether or not
@@ -29,7 +29,7 @@ Already have an OpenAPI document? Paste or upload it on the **Endpoints** page a
 the routes are created in one pass — a reasonable way to seed an existing API before
 switching auto-registration on.
 
-The [AI assistant](/docs/platform/ai) can do the same from a pasted spec or an
+The [AI assistant](/platform/ai) can do the same from a pasted spec or an
 informal description, staging the endpoints as a button you confirm.
 
 ## Security scheme in your own Swagger UI

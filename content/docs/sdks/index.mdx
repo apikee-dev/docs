@@ -9,10 +9,10 @@ a key issued by your Python service verifies in your .NET service as long as the
 share a signing secret.
 
 <Cards>
-  <Card icon="Python" title="Python" href="/docs/sdks/python" description="FastAPI · Flask · any ASGI" />
-  <Card icon="Node" title="Node.js" href="/docs/sdks/node" description="Express · Fastify · Hono" />
-  <Card icon="Java" title="Java" href="/docs/sdks/java" description="Spring Boot" />
-  <Card icon="Dotnet" title=".NET" href="/docs/sdks/dotnet" description="ASP.NET Core" />
+  <Card icon="Python" title="Python" href="/sdks/python" description="FastAPI · Flask · any ASGI" />
+  <Card icon="Node" title="Node.js" href="/sdks/node" description="Express · Fastify · Hono" />
+  <Card icon="Java" title="Java" href="/sdks/java" description="Spring Boot" />
+  <Card icon="Dotnet" title=".NET" href="/sdks/dotnet" description="ASP.NET Core" />
 </Cards>
 
 ## Packages
@@ -59,14 +59,14 @@ other three are shared.
 
 | Option | Default | Meaning |
 | --- | --- | --- |
-| `secrets` | from env | Array. First is used to sign; all are tried when verifying, which is how you [rotate](/docs/concepts/keys#rotating-the-signing-secret). |
+| `secrets` | from env | Array. First is used to sign; all are tried when verifying, which is how you [rotate](/concepts/keys#rotating-the-signing-secret). |
 | `headerName` | `x-api-key` | Header the key is read from. |
 | `failOpen` | `true` | If the platform is unreachable, serve on the strength of the local check. |
 | `autoRegisterEndpoints` | `true` | Register routes as traffic arrives. |
 | `autoCreateClients` | `true` | Create a client record on first sight. |
 | `timeout` | `3000`ms | Platform request timeout. |
-| `privateKey` | — | PEM key for [request signing](/docs/concepts/keys#request-signing). |
-| `serverPublicKey` | — | **Do not use.** Meant to encrypt payloads to the platform, but the platform does not decrypt them. Use HTTPS instead. See [known limitations](/docs/security/overview#known-limitations). |
+| `privateKey` | — | PEM key for [request signing](/concepts/keys#request-signing). |
+| `serverPublicKey` | — | **Do not use.** Meant to encrypt payloads to the platform, but the platform does not decrypt them. Use HTTPS instead. See [known limitations](/security/overview#known-limitations). |
 
 <Callout type="info">
   `failOpen: true` (the default) means an unreachable platform degrades you to local-mode
@@ -126,6 +126,6 @@ const claims = apikee.protect(req.headers['x-api-key'])
 ## AI and the SDKs
 
 The SDKs contain no AI code and take on no AI dependency. What they do is
-[describe your endpoints](/docs/concepts/endpoints) to your own instance, which is
-what lets the platform's [assistant](/docs/platform/ai) and generated docs talk
+[describe your endpoints](/concepts/endpoints) to your own instance, which is
+what lets the platform's [assistant](/platform/ai) and generated docs talk
 about your API accurately.

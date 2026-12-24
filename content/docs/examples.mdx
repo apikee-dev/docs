@@ -51,7 +51,7 @@ The Spring Boot example reads its secret from `application.yml`, and the ASP.NET
 for .NET override it with the `Apikee__Secret` environment variable.
 
 Every service that verifies a key needs the same secret that signed it. See
-[Configuration](/docs/getting-started/configuration) for every option.
+[Configuration](/getting-started/configuration) for every option.
 
 ## 2. Start an example
 
@@ -134,13 +134,13 @@ Issue a second key with `scopes=read,write,admin` and the delete goes through. C
 you get `401`: the signature no longer matches.
 
 The examples print keys to your terminal because they're local demos with throwaway secrets. Treat real keys
-like passwords. [Secret scanning](/docs/security/secret-scanning) can catch the ones that slip into a repository.
+like passwords. [Secret scanning](/security/secret-scanning) can catch the ones that slip into a repository.
 
 ## Where to go next
 
 <Cards>
-  <Card icon="Code" title="SDK reference" href="/docs/sdks" description="Every option in each SDK." />
-  <Card icon="Key" title="Keys" href="/docs/concepts/keys" description="Key format, verification order and rotation." />
-  <Card icon="Shield" title="Scopes" href="/docs/concepts/scopes" description="Naming scopes and enforcing them." />
-  <Card icon="Docker" title="Self-hosting" href="/docs/getting-started/self-hosting" description="Run the Apikee server for revocation, usage and the dashboard." />
+  <Card icon="Code" title="SDK reference" href="/sdks" description="Every option in each SDK." />
+  <Card icon="Key" title="Keys" href="/concepts/keys" description="Key format, verification order and rotation." />
+  <Card icon="Shield" title="Scopes" href="/concepts/scopes" description="Naming scopes and enforcing them." />
+  <Card icon="Docker" title="Self-hosting" href="/getting-started/self-hosting" description="Run the Apikee server for revocation, usage and the dashboard." />
 </Cards>
