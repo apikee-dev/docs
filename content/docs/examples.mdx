@@ -1,0 +1,146 @@
+---
+title: Examples
+description: Runnable example APIs for every framework the Apikee SDKs support, with the commands to issue a key and call each protected route.
+icon: Terminal
+---
+
+Each SDK repository has an `examples/` folder with a small API that issues keys and protects its routes with
+the SDK. They all follow the same pattern, so once one makes sense, the others will too.
+
+| Framework | Language | Folder | Port | API docs |
+| --- | --- | --- | --- | --- |
+| Express | Node.js | [`node/examples/express`](https://github.com/apikee-dev/node/tree/main/examples/express) | 3000 | `/docs` |
+| Fastify | Node.js | [`node/examples/fastify`](https://github.com/apikee-dev/node/tree/main/examples/fastify) | 3001 | `/docs` |
+| Hono | Node.js | [`node/examples/hono`](https://github.com/apikee-dev/node/tree/main/examples/hono) | 3002 | `/docs` |
+| FastAPI | Python | [`python/examples/fastapi`](https://github.com/apikee-dev/python/tree/main/examples/fastapi) | 8000 | `/docs` |
+| Flask | Python | [`python/examples/flask`](https://github.com/apikee-dev/python/tree/main/examples/flask) | 5000 | none |
+| Starlette | Python | [`python/examples/starlette`](https://github.com/apikee-dev/python/tree/main/examples/starlette) | 8000 | none |
+| Spring Boot | Java | [`java/examples/spring-boot`](https://github.com/apikee-dev/java/tree/main/examples/spring-boot) | 8080 | `/swagger-ui.html` |
+| ASP.NET Core | .NET | [`dotnet/examples/aspnet-core`](https://github.com/apikee-dev/dotnet/tree/main/examples/aspnet-core) | printed by `dotnet run` | `/swagger` |
+
+## How every example works
+
+- **`POST /keys`** issues a key for the `tenant` query parameter. The example routes that take `scopes` default
+  to `read,write`.
+- **A list route** (`GET /products`, `/items`, `/todos`, `/notes` or `/links`) needs any valid key and returns
+  only the caller's tenant's data.
+- **A create route** checks for the `write` scope in every example except Fastify, which only checks that the
+  key is valid.
+- **A delete route**, where the example has one, needs `admin`. A `read,write` key gets `403` there, which is the
+  point: try it.
+- **`GET /health`** is public. Several examples also have **`GET /me`**, which returns the key's claims.
+
+Data is kept in memory and is gone when the process stops.
+
+<Callout type="warn">
+`POST /keys` is open to anyone in these examples, so you can get a key without setting anything else up. Never
+ship an unauthenticated key-issuing route. In a real service, issue keys from an admin-only route, a script, or
+the Apikee dashboard.
+</Callout>
+
+## 1. Set a signing secret
+
+The Node.js and Python examples read `APIKEE_SECRET` and fail with `APIKEE_SECRET is not set` without it:
+
+```bash
+export APIKEE_SECRET=$(openssl rand -hex 32)
+```
+
+The Spring Boot example reads its secret from `application.yml`, and the ASP.NET Core example reads
+`Apikee:Secret` from `appsettings.json`. Both ship with a placeholder value for local runs only. Replace it, or
+for .NET override it with the `Apikee__Secret` environment variable.
+
+Every service that verifies a key needs the same secret that signed it. See
+[Configuration](/docs/getting-started/configuration) for every option.
+
+## 2. Start an example
+
+<Tabs items={['Node.js', 'Python', 'Java', '.NET']}>
+<Tab value="Node.js">
+
+```bash
+cd examples/express        # or fastify, hono
+pnpm install
+pnpm start
+```
+
+The Hono example uses the Node.js server adapter here. The same app code runs on other Hono runtimes.
+
+</Tab>
+<Tab value="Python">
+
+```bash
+# FastAPI
+cd examples/fastapi
+pip install "apikee[fastapi]" uvicorn
+uvicorn main:app --reload
+
+# Flask
+cd examples/flask
+pip install apikee flask
+python app.py
+
+# Starlette
+cd examples/starlette
+pip install apikee starlette uvicorn
+uvicorn app:app --reload
+```
+
+</Tab>
+<Tab value="Java">
+
+The Java SDK isn't on Maven Central yet, so install it into your local Maven repository first, from the root of
+the `java` repository:
+
+```bash
+mvn -q install -DskipTests
+cd examples/spring-boot
+mvn spring-boot:run
+```
+
+</Tab>
+<Tab value=".NET">
+
+```bash
+cd examples/aspnet-core
+dotnet run
+```
+
+`dotnet run` prints the address it listens on. Open `/swagger` on that address.
+
+</Tab>
+</Tabs>
+
+## 3. Issue a key and call the API
+
+These commands use the Express example. For the others, change the port and the resource name from the table
+above.
+
+```bash
+# Issue a key (the response is JSON with the key in it)
+curl -X POST "http://localhost:3000/keys?tenant=acme&scopes=read,write"
+
+# Keep it in your shell only, never in a file you commit
+export KEY="apikee_..."
+
+curl -H "x-api-key: $KEY" http://localhost:3000/products                 # 200
+curl -X POST -H "x-api-key: $KEY" -H "Content-Type: application/json" \
+  -d '{"name":"Widget","price":9.99}' http://localhost:3000/products     # 201
+curl -X DELETE -H "x-api-key: $KEY" http://localhost:3000/products/1     # 403, needs admin
+curl http://localhost:3000/products                                       # 401, no key
+```
+
+Issue a second key with `scopes=read,write,admin` and the delete goes through. Change one character of a key and
+you get `401`: the signature no longer matches.
+
+The examples print keys to your terminal because they're local demos with throwaway secrets. Treat real keys
+like passwords. [Secret scanning](/docs/security/secret-scanning) can catch the ones that slip into a repository.
+
+## Where to go next
+
+<Cards>
+  <Card icon="Code" title="SDK reference" href="/docs/sdks" description="Every option in each SDK." />
+  <Card icon="Key" title="Keys" href="/docs/concepts/keys" description="Key format, verification order and rotation." />
+  <Card icon="Shield" title="Scopes" href="/docs/concepts/scopes" description="Naming scopes and enforcing them." />
+  <Card icon="Docker" title="Self-hosting" href="/docs/getting-started/self-hosting" description="Run the Apikee server for revocation, usage and the dashboard." />
+</Cards>

@@ -1,5 +1,6 @@
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import { Card as FumaCard, Cards } from 'fumadocs-ui/components/card';
+import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
 import type { MDXComponents } from 'mdx/types';
 import type { ComponentProps } from 'react';
 import { renderIcon } from '@/lib/icons';
@@ -23,6 +24,8 @@ export function getMDXComponents(components?: MDXComponents) {
     ...defaultMdxComponents,
     Card,
     Cards,
+    Tab,
+    Tabs,
     PackageLinks,
     ...components,
   } satisfies MDXComponents;
